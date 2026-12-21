@@ -265,6 +265,20 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 @media(max-width:950px){.interface-layout{grid-template-columns:1fr}}
 @media(max-width:520px){.player-overview{grid-template-columns:94px minmax(0,1fr);gap:8px}.profile-sprite{min-height:140px}.profile-sprite .psp{transform:scale(.8);transform-origin:bottom center;height:140px}.cells{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.header2 .hwrap{flex-wrap:wrap;justify-content:center;gap:6px;padding:6px}.header2 .hbar{width:120px}.header2 .energybar{width:110px}}
+.creator-card{width:min(980px,100%);padding:24px}
+.creator-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr);gap:18px;align-items:start}
+.creator-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.creator-field{display:flex;flex-direction:column;gap:5px;color:#fbbf24;font-size:13px;font-weight:700}
+.creator-field input,.creator-field select{width:100%;min-width:0;background:#1a1310;border:1px solid #78350f66;border-radius:7px;padding:10px;color:#fef3c7;font:inherit}
+.creator-field select option{background:#1a1310;color:#fef3c7}
+.creator-field.full{grid-column:1/-1}
+.birth-fields{display:grid;grid-template-columns:1fr 1.4fr 1.2fr;gap:6px}
+.appearance-preview{position:sticky;top:82px;background:#3b0f0f;border:2px solid #a8865a;border-radius:8px;padding:10px;text-align:center}
+.appearance-preview .psp{margin:auto;height:220px}
+.appearance-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.privacy-note{font-size:11px;line-height:1.4;color:#a8a29e}
+@media(max-width:700px){.creator-grid{grid-template-columns:1fr}.appearance-preview{position:static;grid-row:1}.appearance-preview .psp{height:170px}.creator-card{padding:16px}}
+@media(max-width:440px){.creator-fields,.appearance-fields{grid-template-columns:1fr}.creator-field.full{grid-column:auto}.birth-fields{grid-template-columns:1fr 1fr}.birth-fields label:last-child{grid-column:1/-1}}
 .gpreview{background:#f7f1e0;border:2px solid #c9b28a;border-radius:8px;padding:14px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 .gpreview .gn{width:auto;height:auto;border:0;border-radius:0;position:static;font-weight:800;color:#7f1d1d}
 .tag.leg{background:#fbbf24;color:#422006;border-color:#a16207;font-weight:800}
@@ -544,6 +558,28 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 <script>
 // ================= DADOS =================
 const SAVE='imperio-da-rua-v3', MAX_LEVEL=1000, PTS_LEVEL=3, MAX_ENERGY=200, MAX_SLOTS=25, BASE_INVENTORY_SLOTS=10, INVENTORY_SLOT_COST=5000, SHOP_VERSION=2;
+const APPEARANCE_EDIT_COST=5000;
+const APPEARANCE_DEFAULTS={gender:'masculino',skin:'#d9a878',hair:'curto',hairColor:'#30231c',clothes:'oliva',headwear:'capacete',accessory:'nenhum'};
+const SKIN_TONES=[['#f5d7bd','Clara'],['#e9b995','Bege'],['#d9a878','Média'],['#bd815b','Morena'],['#966142','Marrom'],['#69432f','Escura']];
+const HAIR_COLORS=[['#171615','Preto'],['#30231c','Castanho escuro'],['#70472f','Castanho'],['#c6a15b','Loiro'],['#a14432','Ruivo'],['#a5a29b','Grisalho']];
+const CLOTHING_STYLES=[
+  {id:'oliva',name:'Farda verde-oliva',coat:'#65734b',coat2:'#7b885b',coatD:'#434d35',pants:'#4d583d'},
+  {id:'caqui',name:'Farda cáqui',coat:'#897b56',coat2:'#a08f63',coatD:'#5c513b',pants:'#8b7b57'},
+  {id:'escura',name:'Farda escura',coat:'#49463b',coat2:'#625e4e',coatD:'#302f29',pants:'#38372f'},
+  {id:'azul',name:'Uniforme azul',coat:'#40546a',coat2:'#5a7088',coatD:'#293b4e',pants:'#35475a'}
+];
+const ACCESSORY_STYLES=[['nenhum','Sem acessório'],['oculos','Óculos'],['lenco','Lenço'],['medalhas','Medalhas']];
+const COUNTRY_NAMES=new Intl.DisplayNames(['pt-BR'],{type:'region'});
+const COUNTRIES=[];
+for(let a=65;a<=90;a++)for(let b=65;b<=90;b++){
+  const code=String.fromCharCode(a,b),name=COUNTRY_NAMES.of(code);
+  if(name&&name.toUpperCase()!==code&&!['EU','EZ','UN','XA','XB'].includes(code))
+    COUNTRIES.push({code,name,flag:String.fromCodePoint(127397+a,127397+b)});
+}
+COUNTRIES.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+const countryByCode=code=>COUNTRIES.find(country=>country.code===code);
+const countryFlag=code=>countryByCode(code)?.flag||'🌐';
+const defaultAppearance=()=>({...APPEARANCE_DEFAULTS});
 const DISTRICTS=[{name:'Becos do Porto',min:1},{name:'Centro Velho',min:5},{name:'Zona Nobre',min:10}];
 const MISSIONS=[
 ['Roubar carteiras','Becos do Porto',1,3,2,20,80,12],['Vigiar a esquina','Becos do Porto',1,4,4,35,110,16],
@@ -698,8 +734,9 @@ function derive(s){
     crit:Math.min(60,+(5+s.attrs.critico*1.5+critBonus).toFixed(1)),
     dodge:Math.min(40,+(3+s.attrs.esquiva*1.2+dodgeBonus).toFixed(1))};
 }
-function createGame(name,attrs){
-  const s={name:name.trim(),level:1,xp:0,cash:200,honor:0,points:0,attrs:{...attrs},inventory:[],inventorySlots:BASE_INVENTORY_SLOTS,
+function createGame(name,attrs,profile={country:'BR',birthDate:'',appearance:defaultAppearance()}){
+  const s={name:name.trim(),country:profile.country,birthDate:profile.birthDate||'',appearance:{...profile.appearance},
+    level:1,xp:0,cash:200,honor:0,points:0,attrs:{...attrs},inventory:[],inventorySlots:BASE_INVENTORY_SLOTS,
     equipped:{weapon:'webley',cap:null,armor:null,mask:null,nade:null,boots:null,acc:null},defeated:{},lastTick:Date.now(),shopAt:0,stock:[]};
   const d=derive(s);s.hp=d.maxHp;s.energy=Math.min(100,d.maxEnergy);
   refreshShop(s,true);return s;
@@ -770,9 +807,13 @@ function fight(s,r){
 // ================= ESTADO =================
 let game=null;
 try{const raw=localStorage.getItem(SAVE);if(raw){game=JSON.parse(raw);normalizeInventory(game);regen(game);
-  if(!game.stock||!game.stock.length||game.shopVersion!==SHOP_VERSION)refreshShop(game,true);}}catch(e){game=null}
+  if(!game.stock||!game.stock.length||game.shopVersion!==SHOP_VERSION)refreshShop(game,true);
+  if(!game.country)game.country='BR';
+  if(!game.appearance)game.appearance=defaultAppearance();
+  else game.appearance={...APPEARANCE_DEFAULTS,...game.appearance};
+  if(typeof game.birthDate!=='string')game.birthDate='';}}catch(e){game=null}
 let view='equip', flash=null, shopSlot='weapon';
-const SIDEMENU=[{id:'equip',ic:'🎖',tx:'Interface'},{id:'missions',ic:'🎯',tx:'Missões'},
+const SIDEMENU=[{id:'equip',ic:'🎖',tx:'Interface'},{id:'appearance',ic:'🎨',tx:'Aparência'},{id:'missions',ic:'🎯',tx:'Missões'},
   {id:'rivals',ic:'⚔',tx:'Duelos'},{id:'shop',ic:'🏪',tx:'Loja'},
   {id:'rank',ic:'🏆',tx:'Rank'},{id:'character',ic:'👤',tx:'Perfil'}];
 // ---- ranks: outros jogadores fictícios + você, ordenados por nível, ouro e honra ----
@@ -812,7 +853,8 @@ function viewRank(){
     ${rankTable(b.ouro,'gold','Ouro','🪙')}
     ${rankTable(b.honra,'honor','Honra','🎖')}
   </div>`;
-} create={name:'',attrs:{forca:4,vida:4,critico:1,esquiva:1}};
+} create={name:'',country:'BR',birth:{day:'',month:'',year:''},appearance:defaultAppearance(),attrs:{forca:4,vida:4,critico:1,esquiva:1}};
+let appearanceDraft=null;
 const save=()=>game&&localStorage.setItem(SAVE,JSON.stringify(game));
 setInterval(()=>{if(game&&!document.getElementById('fight')){regen(game);save();renderHeader()}},1000);
 
@@ -821,7 +863,7 @@ const upTxt=u=>u&&u.length?` ⭐ Subiu para o nível ${u[u.length-1]}! +${u.leng
 
 // ================= AÇÕES =================
 const A={
-  tab(v){view=v;flash=null;render()},
+  tab(v){view=v;flash=null;if(v==='appearance')appearanceDraft={...game.appearance};render()},
   mission(id){const r=doMission(game,MISSIONS.find(m=>m.id===id));save();
     r.ok?setMsg(`Missão concluída! +${fmt(r.cash)} ouro e +${r.xp} XP.`+upTxt(r.ups),true):setMsg(r.reason,false)},
   attack(id){const r=RIVALS.find(x=>x.id===id);
@@ -874,10 +916,29 @@ const A={
   som(){MUDO=!MUDO;if(!MUDO){audio();shot('player')}render()},
   reset(){if(confirm('Começar um novo jogo? Seu progresso será apagado.')){localStorage.removeItem(SAVE);game=null;render()}},
   cName(v){create.name=v;document.getElementById('startBtn').disabled=!canStart()},
+  cProfile(k,v){if(k==='birthDate'){create.birth.day=v.day;create.birth.month=v.month;create.birth.year=v.year}else create[k]=v;render()},
+  cAppearance(k,v){create.appearance[k]=v;render()},
+  draftAppearance(k,v){appearanceDraft[k]=v;render()},
+  saveAppearance(){if(!appearanceDraft)return;
+    if(JSON.stringify(appearanceDraft)===JSON.stringify(game.appearance))return setMsg('Nenhuma alteração de aparência para salvar.',false);
+    if(game.cash<APPEARANCE_EDIT_COST)return setMsg(`Você precisa de ${fmt(APPEARANCE_EDIT_COST)} ouro para editar a aparência.`,false);
+    game.cash-=APPEARANCE_EDIT_COST;game.appearance={...appearanceDraft};appearanceDraft=null;save();view='equip';setMsg('Aparência atualizada!',true)},
+  cancelAppearance(){appearanceDraft=null;view='equip';render()},
   cBump(k,n){const a=create.attrs;const rem=10-Object.values(a).reduce((x,y)=>x+y,0);if(n>0&&rem<=0)return;a[k]=Math.max(0,a[k]+n);render()},
-  start(){if(!canStart())return;game=createGame(create.name,create.attrs);save();view='equip';render()}
+  start(){if(!canStart())return;game=createGame(create.name,create.attrs,{country:create.country,birthDate:birthDateValue(),appearance:create.appearance});save();view='equip';render()}
 };
-const canStart=()=>create.name.trim().length>=2&&Object.values(create.attrs).reduce((x,y)=>x+y,0)===10;
+function birthDateValue(){
+  const {day,month,year}=create.birth;
+  return day&&month&&year?`${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`:'';
+}
+function validBirthDate(){
+  const parts=Object.values(create.birth),filled=parts.filter(Boolean).length;
+  if(!filled)return true;
+  if(filled!==3)return false;
+  const {day,month,year}=create.birth,d=new Date(Number(year),Number(month)-1,Number(day));
+  return Number(year)>=1900&&Number(year)<=new Date().getFullYear()&&d.getFullYear()===Number(year)&&d.getMonth()===Number(month)-1&&d.getDate()===Number(day);
+}
+const canStart=()=>create.name.trim().length>=2&&!!countryByCode(create.country)&&validBirthDate();
 
 // ================= TELAS =================
 function bar(label,v,max,color){return `<div class="bar"><div class="lbl"><span>${label}</span><span>${fmt(v)} / ${fmt(max)}</span></div><div class="track"><div class="fill" style="width:${Math.min(100,v/max*100)}%;background:${color}"></div></div></div>`}
@@ -886,6 +947,7 @@ function renderHeader(){
   h.innerHTML=`<div class="header2"><div class="hwrap">
   <div class="avatar2">${spriteHTML('p',playerOutfit(),game.equipped.weapon)}</div>
   <div class="pill"><span>🏆</span><b>${game.level}</b></div>
+  <div class="pill" title="${esc(countryByCode(game.country)?.name||'País')}">${countryFlag(game.country)}</div>
   <div class="hbar"><div class="lbl"><span>XP</span><span>${mx?'MAX':`${fmt(game.xp)} / ${fmt(xpForLevel(game.level))}`}</span></div>
    <div class="track"><div class="fill" style="width:${mx?100:Math.min(100,game.xp/xpForLevel(game.level)*100)}%;background:linear-gradient(90deg,#0ea5e9,#38bdf8)"></div></div></div>
   <div class="pill" title="Ouro"><span>🪙</span><b>${fmt(game.cash)}</b><small>ouro</small></div>
@@ -896,20 +958,60 @@ function renderHeader(){
   </div></div>`;
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function appearanceFields(appearance,handler){
+  const select=(key,label,options)=>`<label class="creator-field">${label}<select onchange="${handler}('${key}',this.value)">
+    ${options.map(([value,text])=>`<option value="${value}" ${appearance[key]===value?'selected':''}>${text}</option>`).join('')}
+  </select></label>`;
+  return `<div class="appearance-fields">
+    ${select('gender','Personagem',[['masculino','Masculino'],['feminino','Feminino']])}
+    ${select('skin','Tom de pele',SKIN_TONES.map(([value,label])=>[value,label]))}
+    ${select('hair','Cabelo',[['curto','Curto'],['longo','Longo'],['coque','Coque'],['careca','Sem cabelo']])}
+    ${select('hairColor','Cor do cabelo',HAIR_COLORS.map(([value,label])=>[value,label]))}
+    ${select('clothes','Roupa',CLOTHING_STYLES.map(style=>[style.id,style.name]))}
+    ${select('headwear','Cobertura da cabeça',[['capacete','Capacete da farda'],['sem','Sem capacete']])}
+    ${select('accessory','Acessórios',ACCESSORY_STYLES)}
+  </div>`;
+}
+function previewCharacter(appearance){
+  return `<div class="appearance-preview"><b class="gold">Prévia do personagem</b>
+    <div class="psp">${spriteHTML('p',makePlayerOutfit(appearance,1,'webley'),'webley')}</div></div>`;
+}
+const months=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function birthDateFields(){
+  const {day,month,year}=create.birth,years=Array.from({length:new Date().getFullYear()-1899},(_,i)=>new Date().getFullYear()-i);
+  const dateChange=`A.cProfile('birthDate',{day:document.getElementById('birthDay').value,month:document.getElementById('birthMonth').value,year:document.getElementById('birthYear').value})`;
+  const options=(values,current,label)=>`<option value="">${label}</option>${values.map(v=>`<option value="${v}" ${String(current)===String(v)?'selected':''}>${v}</option>`).join('')}`;
+  return `<div class="creator-field full">Data de nascimento <span class="privacy-note">Opcional; fica salva somente neste navegador.</span>
+    <div class="birth-fields">
+      <select id="birthDay" aria-label="Dia de nascimento" onchange="${dateChange}">${options(Array.from({length:31},(_,i)=>i+1),day,'Dia')}</select>
+      <select id="birthMonth" aria-label="Mês de nascimento" onchange="${dateChange}">
+        <option value="">Mês</option>${months.map((m,i)=>`<option value="${i+1}" ${Number(month)===i+1?'selected':''}>${m}</option>`).join('')}
+      </select>
+      <select id="birthYear" aria-label="Ano de nascimento" onchange="${dateChange}">${options(years,year,'Ano')}</select>
+    </div>
+    ${validBirthDate()?'':'<span class="privacy-note red">Informe uma data válida completa ou deixe os campos vazios.</span>'}
+  </div>`;
+}
 function viewCreate(){
-  const a=create.attrs,rem=10-Object.values(a).reduce((x,y)=>x+y,0);
   return `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px">
-  <div class="card" style="width:460px;padding:32px">
+  <div class="card creator-card">
   <h1 class="gold" style="text-align:center;font-size:34px">Império da Rua</h1>
-  <p class="muted" style="text-align:center;margin:6px 0 22px">Crie seu capanga e comece sua jornada no crime</p>
-  <input id="nm" maxlength="18" placeholder="Seu apelido de rua" value="${esc(create.name)}" oninput="A.cName(this.value)"
-   style="width:100%;background:#1a1310;border:1px solid #78350f66;border-radius:8px;padding:12px;color:#fef3c7;font-size:15px;margin-bottom:20px">
-  <p style="margin-bottom:10px">Distribua seus pontos (<b class="gold">${rem}</b> restantes)</p>
-  ${ATTRS.map(t=>`<div class="box" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-   <div><div class="gold">${t.label}</div><div class="dim" style="font-size:12px">${t.desc}</div></div>
-   <div style="display:flex;gap:8px;align-items:center"><button class="btn ghost" onclick="A.cBump('${t.k}',-1)" ${a[t.k]<=0?'disabled':''}>−</button>
-   <b style="width:22px;text-align:center">${a[t.k]}</b><button class="btn" onclick="A.cBump('${t.k}',1)" ${rem<=0?'disabled':''}>+</button></div></div>`).join('')}
-  <button id="startBtn" class="btn" style="width:100%;padding:14px;margin-top:12px;font-size:16px" onclick="A.start()" ${canStart()?'':'disabled'}>Começar a jornada</button>
+  <p class="muted" style="text-align:center;margin:6px 0 22px">Crie seu personagem e escolha a aparência</p>
+  <div class="creator-grid"><div>
+    <div class="creator-fields">
+      <label class="creator-field full">Nome do personagem
+        <input id="nm" maxlength="18" placeholder="Seu apelido" value="${esc(create.name)}" oninput="A.cName(this.value)">
+      </label>
+      <label class="creator-field full">País
+        <select onchange="A.cProfile('country',this.value)">${COUNTRIES.map(c=>`<option value="${c.code}" ${create.country===c.code?'selected':''}>${c.flag} ${esc(c.name)}</option>`).join('')}</select>
+      </label>
+      ${birthDateFields()}
+    </div>
+    <h2 style="margin:18px 0 8px">Aparência</h2>
+    ${appearanceFields(create.appearance,'A.cAppearance')}
+    <p class="privacy-note" style="margin-top:10px">O país e a data de nascimento não são publicados. Seu personagem começa com os atributos iniciais já distribuídos.</p>
+    <button id="startBtn" class="btn" style="width:100%;padding:14px;margin-top:12px;font-size:16px" onclick="A.start()" ${canStart()?'':'disabled'}>Começar a jornada</button>
+  </div>${previewCharacter(create.appearance)}</div>
   </div></div>`;
 }
 function viewMissions(){
@@ -1017,7 +1119,7 @@ function viewEquip(){
     <div class="pcard player-overview">
       <div class="spritebox profile-sprite"><div class="psp">${spriteHTML('p',playerOutfit(),game.equipped.weapon)}</div></div>
       <div class="profile-details">
-        <div class="profile-title"><b>${esc(game.name)}</b><span class="lvl">Nível ${game.level}</span></div>
+        <div class="profile-title"><b>${countryFlag(game.country)} ${esc(game.name)}</b><span class="lvl">Nível ${game.level}</span></div>
         <div class="pstats">${[['Vida',game.hp+' / '+d.maxHp],['Ataque',d.attack],['Defesa',d.defense],['Crítico',d.crit+'%'],['Esquiva',d.dodge+'%']]
           .map(r=>`<div class="prow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
       </div>
@@ -1056,6 +1158,8 @@ function viewEquip(){
 }
 function viewMisc(){
   return `<h2 style="margin-top:0">Diversos</h2>
+  <div class="row"><div><b>Aparência do personagem</b><div class="sub"><span>Gênero, cabelo, roupas, acessórios e tom de pele</span><span>Editar custa ${fmt(APPEARANCE_EDIT_COST)} ouros</span></div></div>
+    <button class="btn" onclick="A.tab('appearance')">Personalizar</button></div>
   <div class="row"><div><b>Tempo de jogo</b><div class="sub"><span>Energia +1 a cada 10 min (máx. 100)</span><span>Vida +3% a cada 20s</span><span>Vale com o jogo fechado</span></div></div></div>
   <div class="row"><div><b>Rank</b><div class="sub"><span>Level: ${minhaPosicao('nivel')}º</span><span>Ouro: ${minhaPosicao('ouro')}º</span><span>Honra: ${minhaPosicao('honra')}º</span></div></div>
     <button class="btn" onclick="A.tab('rank')">Ver rank</button></div>
@@ -1065,6 +1169,24 @@ function viewMisc(){
     <button class="btn" onclick="A.tab('shop')">Ver na loja</button></div>
   <div class="row"><div><b>Recomeçar</b><div class="sub">Apaga o progresso e volta à criação de personagem</div></div>
     <button class="btn red" onclick="A.reset()">Apagar</button></div>`;
+}
+function viewAppearance(){
+  const draft=appearanceDraft||{...game.appearance},changed=JSON.stringify(draft)!==JSON.stringify(game.appearance);
+  const canPay=game.cash>=APPEARANCE_EDIT_COST;
+  return `<div class="card">
+    <h2 style="margin-top:0">Personalizar personagem</h2>
+    <p class="dim" style="font-size:13px;margin:0 0 14px">Escolha gênero, tom de pele, cabelo, roupa e acessórios. Salvar alterações custa ${fmt(APPEARANCE_EDIT_COST)} ouros.</p>
+    <div class="creator-grid">
+      <div>${appearanceFields(draft,'A.draftAppearance')}
+        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+          <button class="btn" onclick="A.saveAppearance()" ${changed&&canPay?'':'disabled'}>Salvar · ${fmt(APPEARANCE_EDIT_COST)} ouros</button>
+          <button class="btn ghost" onclick="A.cancelAppearance()">Cancelar</button>
+        </div>
+        ${changed&&!canPay?`<p class="red" style="font-size:12px;margin-top:8px">Você precisa de ${fmt(APPEARANCE_EDIT_COST)} ouros para salvar.</p>`:''}
+      </div>
+      ${previewCharacter(draft)}
+    </div>
+  </div>`;
 }
 function render(){
   const app=document.getElementById('app');
@@ -1076,7 +1198,7 @@ function render(){
       <button class="svtab" onclick="A.tab('diversos')"><span class="ic">📦</span><span>Diversos</span></button></aside>
     <main class="content">${flash?`<div class="msg ${flash.ok?'ok':'err'}">${flash.text}</div>`:''}
     ${game.hp<=1&&(view==='rivals'||view==='equip')?`<div class="msg err">Você está ferido demais para duelar. A vida regenera com o tempo.</div>`:''}
-    ${view==='missions'?viewMissions():view==='rivals'?viewRivals():view==='shop'?viewShop():view==='rank'?viewRank():view==='equip'?viewEquip():view==='diversos'?viewMisc():viewChar()}</main>
+    ${view==='missions'?viewMissions():view==='rivals'?viewRivals():view==='shop'?viewShop():view==='rank'?viewRank():view==='equip'?viewEquip():view==='appearance'?viewAppearance():view==='diversos'?viewMisc():viewChar()}</main>
   </div>`;
   renderHeader();
 }
@@ -1239,16 +1361,31 @@ function gunHTML(item,compact=false){
 function spriteHTML(side,o,weaponId){
   const coat=o.coat||'#292722',coat2=o.coat2||coat,coatD=o.coatD||'#292722';
   const webbing=o.webbing||o.strap||'#56462e',pouch=o.pouch||'#453729',gaiters=o.gaiters||o.pants||'#39372d';
-  const hat=o.hat==='brodie'
+  const hat=o.hat==='none'?'':o.hat==='brodie'
     ?`<path d="M68 43q3-28 51-32 48 4 52 32l18 7-4 8H55l-5-8z" fill="${o.helmet}" stroke="#171613" stroke-width="6"/><path d="M77 36q5-18 42-19 37 2 43 20" fill="none" stroke="${o.helmet2||'#777'}" stroke-width="5"/>`
     :o.hat==='steel'
       ?`<path d="M76 45q2-36 44-37 43 1 45 37l15 7-7 8H62l-7-8z" fill="${o.helmet}" stroke="#171613" stroke-width="6"/><path d="M85 37q8-19 35-20 29 1 36 20" fill="none" stroke="${o.helmet2||'#777'}" stroke-width="6"/>`
       :o.hat==='officer'
         ?`<path d="M78 40q7-24 42-25 34 1 43 25l12 5-6 8H64l-7-8z" fill="${o.helmet}" stroke="#171613" stroke-width="6"/><path d="M68 48h113" stroke="${o.buckle||'#b7a16a'}" stroke-width="5"/><path d="M105 16h30l-4-8h-22z" fill="${o.helmet2||'#777'}"/>`
         :`<path d="M79 43q5-26 41-28 37 2 42 28l17 5-5 8H63l-5-8z" fill="${o.helmet}" stroke="#171613" stroke-width="6"/><path d="M101 20q20-10 39 1" fill="none" stroke="#d3c7a6" stroke-width="3"/>`;
+  const hairColor=o.hairColor||'#30231c';
+  const hairArt=o.hairStyle==='careca'?'':o.hairStyle==='longo'
+    ?`<path d="M92 74q0-34 34-36 34 3 35 37l-6 42-11 5-1-45q-16 7-41 0l-2 45-11-6z" fill="${hairColor}" stroke="#211914" stroke-width="4"/>`
+    :o.hairStyle==='coque'
+      ?`<path d="M92 73q2-34 34-35 33 2 35 36l-9 12-5-21q-20 8-42 1l-5 20z" fill="${hairColor}" stroke="#211914" stroke-width="4"/><circle cx="126" cy="39" r="12" fill="${hairColor}" stroke="#211914" stroke-width="4"/>`
+      :`<path d="M94 72q1-34 32-35 33 2 35 36l-9 8-5-19q-17 8-42 1l-5 18z" fill="${hairColor}" stroke="#211914" stroke-width="4"/>`;
   const face=o.mask
     ?`<path d="M96 62q24-9 48 0v29l-12 15h-24L96 91z" fill="#252927" stroke="#131615" stroke-width="5"/><ellipse cx="109" cy="75" rx="8" ry="6" fill="#aeb6a5"/><ellipse cx="132" cy="75" rx="8" ry="6" fill="#aeb6a5"/><path d="M112 88h18l5 13h-28z" fill="#474d45" stroke="#171a17" stroke-width="4"/><path d="M93 70h-9m66 0h9" stroke="#272b26" stroke-width="5"/>`
-    :`<path d="M98 59q22-11 45 0l5 28q-6 22-27 25-21-3-27-25z" fill="${o.skin}" stroke="#33271d" stroke-width="5"/><path d="M99 77h15m18 0h14" fill="none" stroke="${o.eye||'#211b16'}" stroke-width="4"/><path d="M118 79v12l7 2m-15 10q13-6 25 0" fill="none" stroke="${o.skinD||'#a98060'}" stroke-width="3"/>${o.glasses?'<path d="M95 73h22m5 0h24m-26 0-3 9m5-9 3 9m-29-12-5-3m50 3 5-3" stroke=\"#171918\" stroke-width=\"5\" fill=\"none"/>':''}${o.scar?'<path d="m136 65 9 22-5 3" stroke=\"#a63732\" stroke-width=\"3" fill=\"none"/>':''}${o.hair?'<path d="M96 60q9-13 22-9v9zm27-8q18-6 22 10h-13z" fill=\"#3a2a1c"/>':''}${o.white?'<path d="M108 101q13 7 26 0" stroke=\"#e1ded5\" stroke-width=\"5"/>':''}`;
+    :`<path d="M98 59q22-11 45 0l5 28q-6 22-27 25-21-3-27-25z" fill="${o.skin}" stroke="#33271d" stroke-width="5"/><path d="M99 77h15m18 0h14" fill="none" stroke="${o.eye||'#211b16'}" stroke-width="4"/><path d="M118 79v12l7 2m-15 10q13-6 25 0" fill="none" stroke="${o.skinD||'#a98060'}" stroke-width="3"/>${o.glasses?'<path d="M95 73h22m5 0h24m-26 0-3 9m5-9 3 9m-29-12-5-3m50 3 5-3" stroke=\"#171918\" stroke-width=\"5\" fill=\"none"/>':''}${o.scar?'<path d="m136 65 9 22-5 3" stroke=\"#a63732\" stroke-width=\"3" fill=\"none"/>':''}${o.white?'<path d="M108 101q13 7 26 0" stroke=\"#e1ded5\" stroke-width=\"5"/>':''}${hairArt}`;
+  const torso=o.gender==='feminino'
+    ?{outer:'M89 101q12-15 36-15t36 15l15 62-18 20H98l-18-20z',inner:'M94 102q14-10 31-10t31 10l11 56-12 13H95l-12-13z'}
+    :{outer:'M85 101q12-15 40-15t40 15l17 62-15 19H93l-14-19z',inner:'M91 102q14-10 34-10t34 10l12 56-12 13H95l-12-13z'};
+  const accessory=o.accessory==='oculos'
+    ?'<path d="M95 73h22m5 0h24m-26 0-3 9m5-9 3 9m-29-12-5-3m50 3 5-3" stroke="#171918" stroke-width="5" fill="none"/>'
+    :o.accessory==='medalhas'
+      ?'<path d="m108 111 8 4-4 18-7-8zm28 4 8-4 3 14-7 8z" fill="#b53f35" stroke="#d4af37" stroke-width="2"/>'
+      :'';
+  const scarf=o.accessory==='lenco'?'<path d="m108 105 17 10 17-10 6 13-23 13-23-13z" fill="#8f3028" stroke="#241c16" stroke-width="3"/>':'';
   const rank=o.medal
     ?`<path d="m94 127 11 2-5 17-8-7zm50 2 11-2 2 12-9 7z" fill="#b53f35" stroke="#dcc27b" stroke-width="2"/><circle cx="99" cy="144" r="4" fill="#e2c76f"/><circle cx="151" cy="144" r="4" fill="#e2c76f"/>`
     :`<path d="M94 131h12v4H94zm49 0h12v4h-12z" fill="#b9b08d"/>`;
@@ -1263,8 +1400,8 @@ function spriteHTML(side,o,weaponId){
       <path d="M101 218h17m-18 6h16m19-6h17m-16 6h17" stroke="#c7b99b" stroke-width="2" opacity=".72"/>
       <path d="M92 235h31v13H83l1-7zm36 0h29l12 9v4h-42z" fill="${o.boots||'#24231f'}" stroke="#171613" stroke-width="5" stroke-linejoin="round"/>
       <path d="M162 113q13 2 17 15v31h-14l-7-11z" fill="${pouch}" stroke="#171613" stroke-width="4"/>
-      <path d="M85 101q12-15 40-15t40 15l17 62-15 19H93l-14-19z" fill="${coatD}" stroke="#171613" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M91 102q14-10 34-10t34 10l12 56-12 13H95l-12-13z" fill="${coat}" stroke="${coat2}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="${torso.outer}" fill="${coatD}" stroke="#171613" stroke-width="7" stroke-linejoin="round"/>
+      <path d="${torso.inner}" fill="${coat}" stroke="${coat2}" stroke-width="4" stroke-linejoin="round"/>
       <path d="M111 96 125 116l14-20-4 69h-20z" fill="${coatD}" stroke="#171613" stroke-width="3"/>
       <path d="M116 101h18m-18 17h18m-18 17h18m-18 17h18" stroke="#d8c8a0" stroke-width="3" opacity=".8"/>
       <path d="m99 108 15 52m39-52-15 52M97 118l58 39" stroke="${webbing}" stroke-width="7" fill="none"/>
@@ -1277,8 +1414,10 @@ function spriteHTML(side,o,weaponId){
       <path d="M82 106q-14 3-20 20l-5 26 13 7 17-24m72-30q14 4 20 21l5 26-13 7-17-24" fill="${coat}" stroke="#171613" stroke-width="7" stroke-linejoin="round"/>
       <path d="M91 110q-14 12-17 37m83-37q14 12 17 37" fill="none" stroke="${coat2}" stroke-width="5"/>
       <path d="M104 84h42v22l-21 17-21-17z" fill="${o.collar||coatD}" stroke="#171613" stroke-width="4"/>
+      ${scarf}
       <path d="M102 57q23-15 47 0v31q-9 15-24 17-15-2-24-17z" fill="${o.skin}" stroke="#171613" stroke-width="6"/>
       ${face}
+      ${accessory}
       ${hat}
       <path d="M91 165h13v20H91zm50 0h13v20h-13z" fill="${coatD}" stroke="#171613" stroke-width="4"/><path d="M94 169h7m43 0h7" stroke="#bcae8c" stroke-width="2"/>
       ${rank}${medal}
@@ -1287,14 +1426,23 @@ function spriteHTML(side,o,weaponId){
     <div class="pxarm" id="arm-${side}"><span class="arm-sleeve"></span><span class="glove"></span><div class="weapon-hand">${gunHTML(weapon,true)}</div><div class="pxflash" id="fl-${side}"></div><div class="pxmuzzle" id="mz-${side}"></div></div>
   </div></div>`;
 }
-// uniforme do jogador: começa de gângster e vai subindo para as fardas
+function makePlayerOutfit(appearance,level,weaponId){
+  const it=itemById(weaponId||'webley'),era=it&&it.era?it.era:'';
+  const base=(level>=15||era.indexOf('2ª')>=0)?OUTFITS.ww2:
+    (level>=7||era.indexOf('1ª')>=0)?OUTFITS.ww1:OUTFITS.gang;
+  const look={...base,...appearance};
+  const clothes=CLOTHING_STYLES.find(style=>style.id===look.clothes)||CLOTHING_STYLES[0];
+  const skin=SKIN_TONES.find(([value])=>value===look.skin)?.[0]||SKIN_TONES[2][0];
+  const hairColor=HAIR_COLORS.find(([value])=>value===look.hairColor)?.[0]||HAIR_COLORS[0][0];
+  const darken=color=>'#'+[1,3,5].map(i=>Math.max(0,parseInt(color.slice(i,i+2),16)-35).toString(16).padStart(2,'0')).join('');
+  return {...look,...clothes,skin,skinD:darken(skin),hairColor,hairStyle:look.hair||'curto',
+    glasses:look.accessory==='oculos',mask:false,hat:look.headwear==='sem'?'none':base.hat,
+    name:look.gender==='feminino'?'Soldada':'Soldado'};
+}
+// uniforme do jogador: preserva a era dos equipamentos e aplica a aparência escolhida.
 function playerOutfit(){
-  const w=game.equipped.weapon||'webley';
-  const it=itemById(w),era=it&&it.era?it.era:'';
-  if(game.level>=15||era.indexOf('2ª')>=0)return OUTFITS.ww2;
-  if(game.level>=7||era.indexOf('1ª')>=0)return OUTFITS.ww1;
-  return {name:'Gângster',tag:'',skin:'#c99a72',coat:'#1c1917',coat2:'#2f2a26',pants:'#292524',
-    helmet:'#1c1917',hat:'fedora',strap:'#111',collar:'#f5f5f4',buckle:'#c8a94a',boots:'#111',gun:'pistol'};
+  const weaponId=game.equipped.weapon||'webley';
+  return makePlayerOutfit(game.appearance||defaultAppearance(),game.level,weaponId);
 }
 // rival: 0-3 = 1ª Guerra, 4-5 = 2ª Guerra, 6-7 = comandantes
 function rivalOutfit(i){return i<4?OUTFITS.ww1:i<6?OUTFITS.ww2:OUTFITS.boss}
