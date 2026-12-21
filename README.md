@@ -80,13 +80,13 @@ Cada um tem marca própria — cicatriz, olhos vermelhos, óculos escuros, másc
 ## Detalhes técnicos
 
 - Arquivo único, sem dependências e sem internet: HTML, CSS e JavaScript puros.
-- Todo o visual é **desenhado em código**: os personagens são pixel art montada com divs, e as armas e equipamentos são desenhados em CSS. Não depende de nenhuma imagem externa, então nunca falha ao carregar.
-- O som dos tiros é gerado pela Web Audio API — também sem arquivo de áudio.
+- Personagens, armas e equipamentos usam ilustrações vetoriais SVG feitas em código, com uniformes, capacetes e silhuetas inspirados na 1ª e na 2ª Guerra. Não dependem de imagens externas.
+- O combate usa clarões, rastros de projéteis, faíscas e fumaça. Os disparos são sintetizados pela Web Audio API e variam conforme a arma, sem arquivos de áudio externos.
 - O progresso é salvo no `localStorage` do navegador. Se o estoque da loja estiver ausente ou vazio ao carregar, um novo estoque é gerado automaticamente.
 
 ## Próximos passos sugeridos
 
 - Granadas explodindo na luta, com arremesso e explosão.
-- Arte ilustrada para os personagens, no lugar da pixel art.
+- Mais uniformes, insígnias e cenários de batalha inspirados nas duas guerras.
 - Missões com tempo, gangues e PvP de verdade.
 - Ajuste fino do balanceamento (preços, dano e XP são um primeiro chute).

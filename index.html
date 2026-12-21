@@ -89,7 +89,7 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .gr b{position:absolute;top:-12px;left:10px;width:12px;height:12px;border-radius:3px}
 .gear.legend,.gdraw.legend{filter:drop-shadow(0 0 6px #fbbf24)}
 
-/* ===== personagens em pixel art (uniformes WWI/WWII) ===== */
+/* ===== soldados vetoriais (uniformes WWI/WWII) ===== */
 .pxwrap{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:130px;height:260px}
 .pxsprite{position:absolute;inset:0;transition:transform .18s}
 .pxsprite i{position:absolute;width:5px;height:5px;display:block}
@@ -300,7 +300,7 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .gr b{position:absolute;top:-12px;left:10px;width:12px;height:12px;border-radius:3px}
 .gear.legend,.gdraw.legend{filter:drop-shadow(0 0 6px #fbbf24)}
 
-/* ===== personagens em pixel art (uniformes WWI/WWII) ===== */
+/* ===== soldados vetoriais (uniformes WWI/WWII) ===== */
 .pxwrap{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:130px;height:260px}
 .pxsprite{position:absolute;inset:0;transition:transform .18s}
 .pxsprite i{position:absolute;width:5px;height:5px;display:block}
@@ -468,6 +468,48 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .spritebox{background:#3b0f0f;border-top:2px solid #a8865a;padding:8px;display:flex;justify-content:center}
 .psp{position:relative;width:150px;height:265px;overflow:hidden}
 .psp .pxwrap{left:50%;transform:translateX(-50%)}
+
+/* arte vetorial de época */
+.pxwrap{width:240px;height:260px}
+.pxsprite{width:240px;height:260px}
+.pxsprite .soldier-art{display:block;width:100%;height:100%;overflow:visible}
+.gear-art{display:block;width:60px;height:60px;overflow:visible}
+.pxarm{left:136px;top:111px;width:122px;height:58px;transform-origin:12px 30px;overflow:visible}
+.pxsprite.aim .pxarm{transform:rotate(-18deg)}
+.pxsprite.recoil .pxarm{transform:rotate(-25deg)}
+.pxarm .arm-sleeve{position:absolute;left:0;top:18px;width:48px;height:19px;border:2px solid #211b13;border-radius:12px;background:linear-gradient(180deg,var(--sleeve-hi),var(--sleeve),var(--sleeve-dark));transform:rotate(-10deg)}
+.pxarm .glove{position:absolute;left:39px;top:14px;width:17px;height:16px;border:2px solid #211b13;border-radius:6px;background:#42372a;z-index:2}
+.pxarm .weapon-hand{position:absolute;left:46px;top:9px;display:block;filter:drop-shadow(1px 3px 2px #0009)}
+.pxarm .weapon-hand .gdraw{display:block}
+.avatar2 .pxwrap{width:240px;height:260px;left:50%;bottom:-1px;transform:translateX(-50%) scale(.21);transform-origin:bottom center}
+.psp .pxwrap{width:240px;height:260px;left:50%;bottom:0;transform:translateX(-50%) scale(.62);transform-origin:bottom center}
+.pxport{background:radial-gradient(ellipse at 50% 30%,#827552 0,#45483b 48%,#252b25 100%)}
+.pxport:after{background:linear-gradient(180deg,#141b1888,transparent 36%,#090d0d77),repeating-linear-gradient(90deg,transparent 0 32px,#00000022 32px 34px)}
+.pxport .pxsprite{filter:drop-shadow(0 8px 8px #000b)}
+.pxport .pxsprite.hurt{filter:brightness(1.45) sepia(.35) saturate(1.4) drop-shadow(0 8px 8px #000b)}
+.alley{background:radial-gradient(ellipse at 50% 78%,#81745a55,transparent 43%),linear-gradient(180deg,#18211f 0,#30372f 45%,#655b45 46%,#292a25 100%)}
+.alley:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 60%,transparent 24%,#080b0bcc 100%),linear-gradient(90deg,#090d0d88,transparent 18% 82%,#090d0d88)}
+.bld{background-color:#242a27;border-color:#40443b;background-image:repeating-linear-gradient(90deg,transparent 0 20px,#080c0b77 20px 22px),repeating-linear-gradient(0deg,transparent 0 30px,#080c0b88 30px 32px)}
+.b1{clip-path:polygon(0 9%,18% 4%,30% 11%,48% 0,65% 8%,84% 3%,100% 12%,100% 100%,0 100%)}
+.b2{background-color:#36382e}
+.b3{clip-path:polygon(0 12%,25% 0,43% 8%,64% 2%,100% 13%,100% 100%,0 100%)}
+.lamp{background:#ffdf91;box-shadow:0 0 24px 12px #f4a94b77,0 0 74px 34px #eaa84b33}
+.fport:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,transparent 20%,#090d0dcc 100%),linear-gradient(90deg,#151b19aa,transparent 22% 78%,#151b19aa)}
+.fport .pxsprite{z-index:2}
+.fport .pxarm{z-index:4}
+.pxflash{right:-2px;top:7px;width:42px;height:30px;clip-path:polygon(0 38%,35% 35%,22% 0,52% 28%,68% 0,67% 34%,100% 24%,76% 50%,100% 74%,64% 67%,66% 100%,47% 70%,27% 100%,34% 64%);border-radius:0;background:radial-gradient(ellipse,#fff9bd 0 13%,#ffd34e 34%,#f38336 59%,#f35c25 69%,transparent 72%);filter:drop-shadow(0 0 8px #ffbd4a)}
+.pxmuzzle{right:0;top:22px;width:3px;height:3px}
+.pxflash.on{animation:fl3 .24s}
+@keyframes fl3{0%{opacity:1;transform:scale(.38) rotate(-12deg)}55%{opacity:1;transform:scale(1.15) rotate(8deg)}100%{opacity:0;transform:scale(1.8) rotate(18deg)}}
+.fbullet{width:64px;height:3px;margin:-1px 0 0 -32px;background:linear-gradient(90deg,transparent 0 18%,#f0a83a 48%,#fff5c3 88%,transparent);box-shadow:0 0 7px #ffcf65,0 0 18px #ee762e}
+.fbullet:after{content:'';position:absolute;left:8px;top:-3px;width:16px;height:9px;border-radius:50%;background:#ffbd5b55;filter:blur(3px)}
+.fbullet.crit{height:5px;background:linear-gradient(90deg,transparent,#fbbf24 35%,#fff 82%,transparent);box-shadow:0 0 14px #facc15,0 0 34px #f97316}
+.impact-burst{position:absolute;width:60px;height:60px;z-index:5;pointer-events:none;transform:translate(-50%,-50%);animation:impact .62s ease-out forwards}
+.impact-burst:before{content:'';position:absolute;left:50%;top:50%;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#d8c49a99,#81765b55 46%,transparent 72%);animation:impactSmoke .62s ease-out forwards}
+.impact-burst i{position:absolute;left:50%;top:50%;width:4px;height:12px;border-radius:4px;background:linear-gradient(#fff5b8,#eaa33c 55%,transparent);box-shadow:0 0 7px #ffba52;transform:translate(var(--dx),var(--dy)) rotate(var(--angle));transform-origin:center}
+.impact-burst.crit i{background:linear-gradient(#fff,#ffd966 55%,transparent);box-shadow:0 0 12px #ffd966}
+@keyframes impact{0%{opacity:0;scale:.35}15%{opacity:1;scale:1}100%{opacity:0;scale:1.55}}
+@keyframes impactSmoke{0%{opacity:.9;scale:.5}100%{opacity:0;scale:2.6}}
 </style>
 </head>
 <body>
@@ -773,7 +815,7 @@ function bar(label,v,max,color){return `<div class="bar"><div class="lbl"><span>
 function renderHeader(){
   const h=document.getElementById('hdr');if(!h)return;const d=derive(game),mx=game.level>=MAX_LEVEL;
   h.innerHTML=`<div class="header2"><div class="hwrap">
-  <div class="avatar2"><div class="pxwrap" style="left:50%">${spriteHTML('p',playerOutfit())}</div></div>
+  <div class="avatar2">${spriteHTML('p',playerOutfit(),game.equipped.weapon)}</div>
   <div class="pill"><span>🏆</span><b>${game.level}</b></div>
   <div class="hbar"><div class="lbl"><span>XP</span><span>${mx?'MAX':`${fmt(game.xp)} / ${fmt(xpForLevel(game.level))}`}</span></div>
    <div class="track"><div class="fill" style="width:${mx?100:Math.min(100,game.xp/xpForLevel(game.level)*100)}%;background:linear-gradient(90deg,#0ea5e9,#38bdf8)"></div></div></div>
@@ -936,7 +978,7 @@ function render(){
   renderHeader();
 }
 
-// ================= UNIFORMES (pixel art em CSS) =================
+// ================= UNIFORMES VETORIAIS =================
 // Cada uniforme define as cores e as peças do sprite.
 const OUTFITS={
   ww1:{name:'Farda 1ª Guerra',tag:'ww1',skin:'#d9a878',skinD:'#b07f52',coat:'#6f5d34',coat2:'#84713f',coatD:'#4d4023',
@@ -987,91 +1029,7 @@ const OUTFITS={
    Desenhado peça por peça: capacete, rosto, capote, cinto,
    cartucheiras, pernas e botas. Só código, sem imagem externa.
    ============================================================ */
-let spriteBodyCache='';
-const PX=5;                 // tamanho de cada "pixel" do soldado
-const GW=32, GH=56;         // grade: 32 de largura, 56 de altura
-function drawSprite(side,o){
-  const M={};
-  const R=(x,y,w,h,c)=>{if(!c)return;for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)M[i+','+j]=c};
-  const D=(x,y,c)=>{if(c)M[x+','+y]=c};
-  const OUT='#17130f';
-  const k=o.skin,kd=o.skinD||o.skin;
-  const cap=o.helmet,capD=o.helmet2||o.helmet;
-  const cp=o.coat,cpD=o.coatD||o.coat,u2=o.coat2||o.coat;
-  const long=o.long||o.gold;
-  // ---------------- CAPACETE ----------------
-  if(o.hat==='brodie'){                      // aba larga da 1ª Guerra
-    R(7,1,18,5,OUT); R(8,2,16,3,cap); R(8,1,16,2,capD); R(4,6,24,3,OUT); R(5,6,22,2,capD);
-  } else if(o.hat==='steel'){                // capacete de aço
-    R(8,1,16,5,OUT); R(9,1,14,4,cap); R(9,1,14,2,capD); R(5,6,22,3,OUT); R(6,6,20,2,capD);
-  } else if(o.hat==='fedora'){               // chapéu do gângster
-    R(7,2,18,4,OUT); R(8,2,16,3,cap); R(10,0,12,3,capD); R(4,6,24,3,capD);
-  } else {                                   // boné de oficial
-    R(8,1,16,5,OUT); R(9,1,14,4,cap); R(9,1,14,2,capD); R(4,6,23,2,capD); R(21,5,7,2,capD);
-  }
-  // ---------------- ROSTO ----------------
-  R(10,7,12,10,OUT);
-  R(11,8,10,9,k);
-  R(11,15,10,2,kd);                          // sombra do queixo
-  R(11,8,1,7,kd); R(20,8,1,7,kd);            // laterais
-  if(o.mask){
-    R(11,9,10,7,'#1a1a1a'); D(13,11,'#d6d3d1'); D(18,11,'#d6d3d1');
-    R(14,14,4,3,'#2f2f33');                  // filtro
-  } else {
-    R(12,10,2,2,o.lens?'#8b1a1a':o.eye);     // olhos
-    R(18,10,2,2,o.lens?'#8b1a1a':o.eye);
-    D(12,9,u2);D(13,9,u2);D(18,9,u2);D(19,9,u2);
-    R(15,13,3,1,kd);                          // boca
-    if(o.glasses)R(11,9,11,3,'#0c0a09');
-    if(o.scar){D(20,9,'#b91c1c');D(20,10,'#b91c1c');D(20,11,'#b91c1c')}
-    if(o.white){R(14,14,5,1,'#e7e5e4')}
-    if(o.hair){R(11,8,3,2,'#3b2414');R(19,8,3,2,'#3b2414')}
-  }
-  // pescoço
-  R(14,17,4,2,OUT); R(14,17,4,2,kd); R(13,17,6,1,'#00000055');
-  // ---------------- CAPOTE ----------------
-  const ty=19, th=long?26:20;                // altura do casaco
-  R(9,ty,14,th,OUT);                         // contorno
-  R(10,ty,12,th,cp);                         // casaco
-  R(10,ty,12,3,u2);                          // ombros mais claros
-  R(10,ty,1,th,cpD); R(21,ty,1,th,cpD);      // laterais sombreadas
-  R(15,ty,2,th,cpD);                         // aba central
-  for(let y=ty+4;y<ty+th-4;y+=4){D(13,y,'#c8c4bd');D(18,y,'#c8c4bd')} // botões
-  D(12,ty+2,o.collar);D(20,ty+2,o.collar);   // gola
-  if(o.medal){R(12,ty+6,3,1,'#b91c1c');D(13,ty+7,'#d4af37');
-    R(20,ty+4,3,2,'#b91c1c');D(21,ty+4,'#d4af37')}                    // condecorações
-  // gola alta / cachecol
-  R(13,ty-2,6,3,OUT); R(14,ty-2,4,3,o.scarf||u2);
-  // talabarte cruzado
-  if(o.strap)for(let i=0;i<14;i++){D(10+i,ty+3+i,o.strap);D(11+i,ty+3+i,o.strap)}
-  // ---------------- CINTO E CARTUCHEIRAS ----------------
-  const by=ty+th-4;
-  R(9,by,14,3,OUT); R(10,by,12,3,'#3a3128'); D(15,by+1,o.buckle);D(16,by+1,o.buckle);
-  R(8,by+1,2,3,'#2b241d'); R(22,by+1,2,3,'#2b241d');                  // bolsas laterais
-  // ---------------- BRAÇOS ----------------
-  R(6,ty+2,4,16,OUT); R(7,ty+2,3,16,cp);  R(7,ty+2,1,16,cpD);
-  R(22,ty+2,4,16,OUT);R(23,ty+2,3,16,cp); R(24,ty+2,1,16,cpD);
-  D(7,ty+3,u2);D(24,ty+3,u2);                                        // ombreiras
-  R(7,ty+18,3,3,'#2f2a24');R(23,ty+18,3,3,'#2f2a24');                 // punhos
-  R(7,ty+21,3,3,k);R(23,ty+21,3,3,k);                                 // mãos
-  // ---------------- PERNAS ----------------
-  const py=by+3, ph=long?14:14;
-  R(10,py,5,ph,OUT); R(18,py,5,ph,OUT);
-  R(11,py,3,ph,o.pants); R(19,py,3,ph,o.pants);
-  R(11,py,1,ph,cpD); R(19,py,1,ph,cpD);
-  // ---------------- BOTAS DE CANO ALTO ----------------
-  const byy=py+ph;
-  R(9,byy,7,5,OUT); R(18,byy,7,5,OUT);
-  R(10,byy,5,5,'#191614'); R(19,byy,5,5,'#191614');
-  R(9,byy,7,1,'#00000066'); R(18,byy,7,1,'#00000066');
-  D(10,byy+4,'#0c0a09');D(19,byy+4,'#0c0a09');
-  // ------------- virar a grade em divs -------------
-  const parts=[];
-  for(const key in M){const q=key.split(','),x=+q[0],y=+q[1];
-    parts.push(`<i style="left:${x*PX}px;top:${y*PX}px;background:${M[key]}"></i>`)}
-  return parts.join('');
-}
-// desenho de cada arma (pixel art simples, em código): [largura, altura, cor do cano, cor do corpo, peça extra]
+// Metadados das armas: [rótulo, largura, altura, cor metálica, cor do corpo, detalhe]
 const GUNART={
   webley:['revólver',46,20,'#3f3f46','#8b5a2b','cilindro'],
   luger:['pistola',44,20,'#2f2f33','#5c3a1a','ferrolho'],
@@ -1098,65 +1056,84 @@ function gearHTML(item){
   const g=GEARART[item.slot]||GEARART.acc;
   const c=item.legend?'#d4af37':g.color,c2=item.legend?'#8a6a1e':g.color2;
   const draw={
-    helmet:`<div class="gh" style="background:${c};border-color:${c2}"><b style="background:${c2}"></b></div>`,
-    vest:`<div class="gv" style="background:${c};border-color:${c2}"><b style="background:${c2}"></b><i></i></div>`,
-    mask:`<div class="gm" style="background:${c};border-color:${c2}"><b></b><i></i></div>`,
-    nade:`<div class="gn" style="background:${c};border-color:${c2}"><b></b></div>`,
-    boots:`<div class="gb3" style="background:${c};border-color:${c2}"><b></b><i></i></div>`,
-    ring:`<div class="gr" style="border-color:${c}"><b style="background:${c2}"></b></div>`
+    helmet:`<path d="M11 35v-8c0-12 8-20 21-20s21 8 21 20v8H8z" fill="${c}" stroke="${c2}" stroke-width="4"/><path d="M9 34h47v7H9z" fill="${c2}"/><path d="M21 13q11-7 22 0" fill="none" stroke="#fff7" stroke-width="3"/><path d="M28 17h8v4h-8z" fill="#d4af37"/>`,
+    vest:`<path d="M19 8 27 5h10l8 3 8 13-7 7-3-7v34H21V26l-3 2-7-7z" fill="${c}" stroke="${c2}" stroke-width="4" stroke-linejoin="round"/><path d="M27 8 32 17l5-9M22 30h20M25 35v14m14-14v14" fill="none" stroke="#d6c6a0" stroke-width="2"/><path d="M18 22h7v11h-7zm21 0h7v11h-7z" fill="${c2}"/>`,
+    mask:`<path d="M13 17q19-15 38 0v19q-4 17-19 20Q17 51 13 36z" fill="${c}" stroke="${c2}" stroke-width="4"/><path d="M17 25h11v8H17zm19 0h11v8H36z" fill="#161b1c" stroke="#c9c4ae" stroke-width="2"/><path d="M25 39h14v8H25z" fill="${c2}" stroke="#161b1c" stroke-width="2"/><path d="M8 24h6m38 0h6" stroke="#c9c4ae" stroke-width="3"/>`,
+    nade:`<path d="M23 15h18l5 8v22q-9 13-28 0V23z" fill="${c}" stroke="${c2}" stroke-width="4"/><path d="M25 10h14v8H25zM29 5h7v6h-7z" fill="#37352d" stroke="#b6ad91" stroke-width="2"/><path d="M25 24v20m7-21v24m7-24v20" stroke="#1b2018" stroke-width="2"/><path d="m43 12 9 7" stroke="#d8c99e" stroke-width="3"/>`,
+    boots:`<path d="M12 9h15v25l8 8v8H9v-9l5-8zM37 9h15v25l5 8v8H34v-9l5-8z" fill="${c}" stroke="${c2}" stroke-width="4" stroke-linejoin="round"/><path d="M13 39h14m10 0h14M14 18h12m12 0h12" stroke="#c7b99b" stroke-width="2"/><path d="M10 50h26m-3 0h24" stroke="#111" stroke-width="4"/>`,
+    ring:`<circle cx="32" cy="36" r="17" fill="none" stroke="${c}" stroke-width="8"/><path d="m32 5 10 10-10 10-10-10z" fill="${c2}" stroke="#f8e6a0" stroke-width="3"/><path d="M27 15h10" stroke="#fff8" stroke-width="2"/>`
   }[g.shape];
-  return `<div class="gear ${item.slot} ${item.legend?'legend':''}">${draw}</div>`;
+  return `<div class="gear ${item.slot} ${item.legend?'legend':''}"><svg class="gear-art" viewBox="0 0 64 64" role="img" aria-label="${esc(item.name)}">${draw}</svg></div>`;
 }
-function gunHTML(item){
+function gunHTML(item,compact=false){
   const g=GUNART[item&&item.id]||['pistola',32,12,'#3f3f46','#7c4a1e','carregador'];
-  const [,w,h,barrel,body,extra]=g;
-  return `<div class="gdraw ${item&&item.legend?'legend':''}" style="width:${w}px;height:${h}px">
-    <b class="gb2" style="background:${barrel};width:${w-12}px;height:${Math.round(h/2)}px"></b>
-    <b class="gs2" style="background:${body};width:${14}px;height:${h+2}px"></b>
-    <b class="ge2"></b></div>`;
+  const [label,w,h,barrel,body]=g,id=item&&item.id,legend=item&&item.legend;
+  const stroke=legend?'#513a12':'#191a19',steel=legend?'#e7c96a':barrel,wood=legend?'#9a7425':body;
+  const displayW=compact?Math.min(76,Math.max(54,Math.round(w*.92))):Math.max(68,w);
+  const displayH=compact?30:Math.max(30,h+6);
+  let art;
+  if(id==='espada'){
+    art=`<path d="M16 21 96 5l8 3-66 26-18-4z" fill="#d6d3d1" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/><path d="m38 27 12 12-6 4-14-12z" fill="${wood}" stroke="${stroke}" stroke-width="3"/><path d="m30 30 9-9 5 4-9 10z" fill="#a88a55" stroke="${stroke}" stroke-width="2"/><path d="m87 9 12-3-5 8z" fill="#fff4cc"/>`;
+  }else if(['webley','luger','red9'].includes(id)){
+    const cylinder=id==='webley'?`<circle cx="55" cy="25" r="8" fill="${steel}" stroke="${stroke}" stroke-width="3"/><circle cx="55" cy="25" r="2" fill="#222"/>`:'';
+    const toggle=id==='luger'?`<path d="M43 10 55 3l8 3-8 9" fill="${steel}" stroke="${stroke}" stroke-width="3"/>`:'';
+    const stock=id==='red9'?`<path d="M48 30h34l18 7v5H58l-13-5z" fill="${wood}" stroke="${stroke}" stroke-width="3"/>`:'';
+    art=`<path d="M23 12h70l11 5v8H68l-9 6H42l-2 12H27l6-17H23z" fill="${steel}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/><path d="M34 14h54v3H34z" fill="#ffffff66"/>${toggle}${cylinder}<path d="M46 28h17l-5 17H42z" fill="${wood}" stroke="${stroke}" stroke-width="3"/>${stock}<path d="M63 27q9 7 0 11" fill="none" stroke="#171817" stroke-width="3"/><path d="M24 13v9m78-4h10" stroke="${stroke}" stroke-width="3"/>`;
+  }else{
+    const drum=['lewis','thompson','ppsh41'].includes(id);
+    const magazine=drum
+      ?`<circle cx="${id==='lewis'?'66':'63'}" cy="34" r="${id==='lewis'?'10':'9'}" fill="${steel}" stroke="${stroke}" stroke-width="3"/><circle cx="${id==='lewis'?'66':'63'}" cy="34" r="3" fill="#292a28"/>`
+      :`<path d="M${id==='m97'?'58':'62'} 25h${id==='m97'?'12':'10'}l-2 14h-7z" fill="${steel}" stroke="${stroke}" stroke-width="3"/>`;
+    const bodyShape=id==='m97'
+      ?`<path d="M9 14 27 12l18 3h54v8H43L30 30l-20-4z" fill="${wood}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`
+      :`<path d="M8 15 25 12l17 3h17v11H45l-6 9H29l2-9-15 4-8-5z" fill="${wood}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`;
+    art=`${bodyShape}<path d="M43 13h63l9 3v5H61l-7 7H42z" fill="${steel}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/><path d="M51 15h47v2H51z" fill="#ffffff55"/>${magazine}<path d="M38 27q10 8 0 14" fill="none" stroke="${stroke}" stroke-width="3"/><path d="M18 17v9m20-8v4m70-4h7" stroke="${stroke}" stroke-width="3"/><circle cx="74" cy="13" r="2" fill="#e2d5a5"/>`;
+  }
+  return `<svg class="gdraw weapon-art ${legend?'legend':''}" style="width:${displayW}px;height:${displayH}px" viewBox="0 0 120 48" role="img" aria-label="${esc(item?item.name:label)}"><title>${esc(item?item.name:label)}</title>${art}</svg>`;
 }
-function spriteHTML(side,o){
-  const S={};
-  const put=(x,y,c)=>{if(c)S[x+','+y]=c};
-  const rect=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)put(i,j,c)};
-  const k=o.skin,u=o.coat,u2=o.coat2;
-  // cabeça e pescoço
-  rect(9,5,8,7,k); rect(11,12,4,1,k);
-  // capacete
-  if(o.hat==='brodie'){rect(6,3,14,2,o.helmet);rect(10,1,6,2,o.helmet)}
-  else if(o.hat==='steel'){rect(7,2,12,3,o.helmet);rect(8,1,10,2,o.helmet)}
-  else{rect(7,2,12,2,o.helmet);rect(6,4,15,1,'#33382a');rect(17,3,6,1,'#33382a');rect(10,0,6,2,o.helmet)}
-  // rosto
-  put(11,7,'#241a12');put(15,7,'#241a12');
-  put(12,9,'#8a5a45');put(13,9,'#8a5a45');
-  // gola e tronco
-  rect(8,12,10,1,o.collar);
-  rect(6,13,14,11,u); rect(6,13,14,2,u2);
-  // braços e mãos
-  rect(4,14,2,9,u);rect(20,14,2,9,u);
-  rect(4,23,2,2,k);rect(20,23,2,2,k);
-  // talabarte cruzado
-  if(o.strap)for(let i=0;i<9;i++)put(7+i,14+i,o.strap);
-  // cinto com fivela
-  rect(6,22,14,2,'#3a3128');put(12,22,o.buckle);put(13,22,o.buckle);put(5,22,'#3a3128');put(20,22,'#3a3128');
-  if(o.medal){put(9,16,'#d4af37');put(10,16,'#d4af37')}
-  // calças e botas
-  rect(7,24,5,7,o.pants);rect(14,24,5,7,o.pants);
-  rect(6,31,6,3,o.boots);rect(14,31,6,3,o.boots);
-
-  const parts=[];for(const key in S){const p=key.split(','),x=+p[0],y=+p[1];
-    parts.push(`<i style="left:${x*PX}px;top:${y*PX}px;background:${S[key]}"></i>`)}
-  spriteBodyCache=parts.join('');
-  const gun=o.gun==='rifle'
-    ?'<div class="gun rifle"><b class="gs"></b><b class="gb"></b></div>'
-    :'<div class="gun smg"><b class="gs"></b><b class="gm"></b><b class="gb"></b></div>';
-  return `<div class="pxwrap"><div class="pxsprite ${side}" id="sp-${side}">${spriteBodyCache}
-    <div class="pxarm" id="arm-${side}">${gun}<div class="pxflash" id="fl-${side}"></div><div class="pxmuzzle" id="mz-${side}"></div></div>
-    <div class="pxshadow"></div></div></div>`;
+function spriteHTML(side,o,weaponId){
+  const coat=o.coat||'#292722',coat2=o.coat2||coat,coatD=o.coatD||'#292722';
+  const hat=o.hat==='brodie'
+    ?`<path d="M68 43q3-28 51-32 48 4 52 32l18 7-4 8H55l-5-8z" fill="${o.helmet}" stroke="#171613" stroke-width="6"/><path d="M77 36q5-18 42-19 37 2 43 20" fill="none" stroke="${o.helmet2||'#777'}" stroke-width="5"/>`
+    :o.hat==='steel'
+      ?`<path d="M76 45q2-36 44-37 43 1 45 37l15 7-7 8H62l-7-8z" fill="${o.helmet}" stroke="#171613" stroke-width="6"/><path d="M85 37q8-19 35-20 29 1 36 20" fill="none" stroke="${o.helmet2||'#777'}" stroke-width="6"/>`
+      :o.hat==='officer'
+        ?`<path d="M78 40q7-24 42-25 34 1 43 25l12 5-6 8H64l-7-8z" fill="${o.helmet}" stroke="#171613" stroke-width="6"/><path d="M68 48h113" stroke="${o.buckle||'#b7a16a'}" stroke-width="5"/><path d="M105 16h30l-4-8h-22z" fill="${o.helmet2||'#777'}"/>`
+        :`<path d="M79 43q5-26 41-28 37 2 42 28l17 5-5 8H63l-5-8z" fill="${o.helmet}" stroke="#171613" stroke-width="6"/><path d="M101 20q20-10 39 1" fill="none" stroke="#d3c7a6" stroke-width="3"/>`;
+  const face=o.mask
+    ?`<path d="M96 62q24-9 48 0v29l-12 15h-24L96 91z" fill="#252927" stroke="#131615" stroke-width="5"/><ellipse cx="109" cy="75" rx="8" ry="6" fill="#aeb6a5"/><ellipse cx="132" cy="75" rx="8" ry="6" fill="#aeb6a5"/><path d="M112 88h18l5 13h-28z" fill="#474d45" stroke="#171a17" stroke-width="4"/><path d="M93 70h-9m66 0h9" stroke="#272b26" stroke-width="5"/>`
+    :`<path d="M98 59q22-11 45 0l5 28q-6 22-27 25-21-3-27-25z" fill="${o.skin}" stroke="#33271d" stroke-width="5"/><path d="M99 77h15m18 0h14" fill="none" stroke="${o.eye||'#211b16'}" stroke-width="4"/><path d="M118 79v12l7 2m-15 10q13-6 25 0" fill="none" stroke="${o.skinD||'#a98060'}" stroke-width="3"/>${o.glasses?'<path d="M95 73h22m5 0h24m-26 0-3 9m5-9 3 9m-29-12-5-3m50 3 5-3" stroke=\"#171918\" stroke-width=\"5\" fill=\"none"/>':''}${o.scar?'<path d="m136 65 9 22-5 3" stroke=\"#a63732\" stroke-width=\"3" fill=\"none"/>':''}${o.hair?'<path d="M96 60q9-13 22-9v9zm27-8q18-6 22 10h-13z" fill=\"#3a2a1c"/>':''}${o.white?'<path d="M108 101q13 7 26 0" stroke=\"#e1ded5\" stroke-width=\"5"/>':''}`;
+  const rank=o.medal
+    ?`<path d="m94 127 11 2-5 17-8-7zm50 2 11-2 2 12-9 7z" fill="#b53f35" stroke="#dcc27b" stroke-width="2"/><circle cx="99" cy="144" r="4" fill="#e2c76f"/><circle cx="151" cy="144" r="4" fill="#e2c76f"/>`
+    :`<path d="M94 131h12v4H94zm49 0h12v4h-12z" fill="#b9b08d"/>`;
+  const strap=o.strap?`<path d="m91 126 58 65m-48-64 57 64" stroke="${o.strap}" stroke-width="8" opacity=".92"/>`:'';
+  const medal=o.medal?'<path d="m117 136 8 4 8-4-2 14h-12z" fill=\"#b73b36\" stroke=\"#d7b85c\" stroke-width=\"2"/><circle cx=\"125\" cy=\"155\" r=\"5\" fill=\"#d5b455"/>':'';
+  const weapon=itemById(weaponId||'webley')||itemById('webley');
+  return `<div class="pxwrap"><div class="pxsprite ${side}" id="sp-${side}" style="--sleeve:${coat};--sleeve-hi:${coat2};--sleeve-dark:${coatD}">
+    <svg class="soldier-art" viewBox="0 0 240 260" role="img" aria-label="${esc(o.name)}">
+      <ellipse cx="123" cy="250" rx="61" ry="8" fill="#050706" opacity=".55"/>
+      <path d="M99 174h25v55l-5 17h-25l-2-9 10-10zm28 0h25l-2 53 10 10-3 9h-27l-5-17z" fill="${o.pants||'#39372d'}" stroke="#171613" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M92 235h31v13H83l1-7zm36 0h29l12 9v4h-42z" fill="${o.boots||'#24231f'}" stroke="#171613" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M85 101q12-15 40-15t40 15l17 62-15 19H93l-14-19z" fill="${coatD}" stroke="#171613" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M91 102q14-10 34-10t34 10l12 56-12 13H95l-12-13z" fill="${coat}" stroke="${coat2}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M111 96 125 116l14-20-4 69h-20z" fill="${coatD}" stroke="#171613" stroke-width="3"/>
+      <path d="M116 101h18m-18 17h18m-18 17h18m-18 17h18" stroke="#d8c8a0" stroke-width="3" opacity=".8"/>
+      <path d="M89 164h72v13H89z" fill="#332b20" stroke="#171613" stroke-width="4"/><path d="M119 164h13v13h-13z" fill="${o.buckle||'#c8a94a'}" stroke="#302618" stroke-width="3"/>
+      <path d="M92 147h13v19H92zm55 0h13v19h-13z" fill="#4a3e2d" stroke="#171613" stroke-width="3"/><path d="M95 151h7m48 0h7" stroke="#b7a883" stroke-width="2"/>
+      ${strap}
+      <path d="M82 106q-14 3-20 20l-5 26 13 7 17-24m72-30q14 4 20 21l5 26-13 7-17-24" fill="${coat}" stroke="#171613" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M91 110q-14 12-17 37m83-37q14 12 17 37" fill="none" stroke="${coat2}" stroke-width="5"/>
+      <path d="M104 84h42v22l-21 17-21-17z" fill="${o.collar||coatD}" stroke="#171613" stroke-width="4"/>
+      <path d="M102 57q23-15 47 0v31q-9 15-24 17-15-2-24-17z" fill="${o.skin}" stroke="#171613" stroke-width="6"/>
+      ${face}
+      ${hat}
+      <path d="M91 165h13v20H91zm50 0h13v20h-13z" fill="${coatD}" stroke="#171613" stroke-width="4"/><path d="M94 169h7m43 0h7" stroke="#bcae8c" stroke-width="2"/>
+      ${rank}${medal}
+      <path d="m98 176 7 6m42-6-7 6" stroke="#c9b991" stroke-width="2" opacity=".8"/>
+    </svg>
+    <div class="pxarm" id="arm-${side}"><span class="arm-sleeve"></span><span class="glove"></span><div class="weapon-hand">${gunHTML(weapon,true)}</div><div class="pxflash" id="fl-${side}"></div><div class="pxmuzzle" id="mz-${side}"></div></div>
+  </div></div>`;
 }
-// peças do sprite do jogador, para reusar no avatar e no perfil
-function playerPieces(){spriteHTML('x',playerOutfit());return spriteBodyCache}
-function avatarSprite(){return playerPieces()}
 // uniforme do jogador: começa de gângster e vai subindo para as fardas
 function playerOutfit(){
   const w=game.equipped.weapon||'webley';
@@ -1184,26 +1161,34 @@ function noiseBuf(ac,dur){
   for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-t,2.2)}
   return b;
 }
-// disparo: estalo seco + corpo grave + cauda de eco
-function shot(type){
+const SHOT_PROFILES={
+  webley:[1700,132,.18,.08,.34],luger:[2200,165,.14,.06,.32],red9:[1850,148,.2,.1,.38],
+  mosin:[1050,74,.32,.16,.48],garand:[1200,86,.28,.14,.44],stg44:[1350,98,.22,.1,.4],
+  m97:[850,62,.36,.18,.5],lewis:[1150,82,.28,.12,.44],thompson:[1450,112,.18,.08,.38],
+  mp40:[1300,94,.2,.09,.36],ppsh41:[1550,118,.2,.1,.4],espada:[650,260,.18,.04,.2]
+};
+// Camadas de ruído, impacto grave e eco variam conforme a arma equipada.
+function shot(type,weaponId='webley'){
   if(MUDO)return;const ac=audio();if(!ac)return;
-  const t=ac.currentTime, vol=(type==='crit')?0.5:(type==='rival')?0.3:0.38;
-  // estalo (ruído)
-  const src=ac.createBufferSource();src.buffer=noiseBuf(ac,.22);
-  const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=type==='crit'?2100:1500;bp.Q.value=0.8;
-  const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+.18);
-  src.connect(bp);bp.connect(g);g.connect(ac.destination);src.start(t);src.stop(t+.22);
-  // corpo grave (o "tum" do tiro)
-  const o=ac.createOscillator();o.type='sawtooth';
-  o.frequency.setValueAtTime(type==='crit'?180:150,t);
-  o.frequency.exponentialRampToValueAtTime(40,t+.12);
-  const og=ac.createGain();og.gain.setValueAtTime(vol*.7,t);og.gain.exponentialRampToValueAtTime(0.001,t+.14);
-  o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+.15);
-  // cauda de eco no crítico
-  if(type==='crit'){
-    const e=ac.createBufferSource();e.buffer=noiseBuf(ac,.5);
-    const eg=ac.createGain();eg.gain.setValueAtTime(0.12,t+.05);eg.gain.exponentialRampToValueAtTime(0.001,t+.5);
-    e.connect(eg);eg.connect(ac.destination);e.start(t+.05);e.stop(t+.55);
+  const [crack,body,duration,echoDelay,baseVol]=SHOT_PROFILES[weaponId]||SHOT_PROFILES.webley;
+  const t=ac.currentTime,critical=type==='crit',vol=baseVol*(critical?1.18:1);
+  const src=ac.createBufferSource();src.buffer=noiseBuf(ac,duration);
+  const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=crack+(critical?350:0);bp.Q.value=.7;
+  const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);
+  const delay=ac.createDelay(.4),echo=ac.createGain();
+  delay.delayTime.value=echoDelay;echo.gain.value=critical ? .23 : .14;
+  src.connect(bp);bp.connect(g);g.connect(ac.destination);g.connect(delay);delay.connect(echo);echo.connect(ac.destination);
+  src.start(t);src.stop(t+duration+.01);
+  const o=ac.createOscillator();o.type=weaponId==='espada'?'triangle':'sawtooth';
+  o.frequency.setValueAtTime(body*(critical?1.12:1),t);
+  o.frequency.exponentialRampToValueAtTime(weaponId==='espada'?120:38,t+Math.min(.2,duration));
+  const og=ac.createGain();og.gain.setValueAtTime(vol*.62,t);og.gain.exponentialRampToValueAtTime(.001,t+Math.min(.24,duration+.03));
+  o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+Math.min(.26,duration+.05));
+  if(critical){
+    const tail=ac.createBufferSource();tail.buffer=noiseBuf(ac,.32);
+    const high=ac.createBiquadFilter();high.type='highpass';high.frequency.value=1900;
+    const tg=ac.createGain();tg.gain.setValueAtTime(.09,t+.04);tg.gain.exponentialRampToValueAtTime(.001,t+.36);
+    tail.connect(high);high.connect(tg);tg.connect(ac.destination);tail.start(t+.04);tail.stop(t+.38);
   }
 }
 // impacto no alvo
@@ -1238,21 +1223,24 @@ function somBtn(){return `<button class="btn ghost" id="sndBtn" title="Ligar/des
 
 // ================= CENA DE COMBATE =================
 const ATTACK_DELAY=2000; // 2 segundos entre cada ataque
-function fpanel(side,name,lvl,hp,max,st,look){
+const RIVAL_WEAPON_IDS=['webley','m97','luger','mosin','mp40','ppsh41','thompson','stg44'];
+function fpanel(side,name,lvl,hp,max,st,look,weaponId){
   return `<div class="fpanel ${side}">
    <div class="ftop"><div class="fname">${esc(name)}</div><div class="flvl">Nível ${lvl}</div>
     <div class="fhp"><div class="fhpfill" id="hp-${side}" style="width:${hp/max*100}%"></div><span id="tx-${side}">${fmt(hp)} / ${fmt(max)}</span></div></div>
-   <div class="fport pxport" id="port-${side}">${spriteHTML(side,look)}</div>
+   <div class="fport pxport" id="port-${side}">${spriteHTML(side,look,weaponId)}</div>
    <div style="padding:2px 10px"><span class="uniTag ${look.tag||'boss'}">${look.name}</span></div>
    <table class="fst">${st.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td></tr>`).join('')}</table></div>`;
 }
 function showFight(r,res){
-  const d=derive(game),maxP=d.maxHp,wp=(itemById(game.equipped.weapon)||{name:'Punhos'}).name;
+  const d=derive(game),maxP=d.maxHp,pWeaponId=game.equipped.weapon||'webley';
+  const rivalIndex=RIVALS.indexOf(r),rWeaponId=RIVAL_WEAPON_IDS[rivalIndex]||'mosin';
+  const wp=(itemById(pWeaponId)||{name:'Punhos'}).name,rw=itemById(rWeaponId);
   const el=document.createElement('div');el.id='fight';
   el.innerHTML=`<div class="alley" id="alley">
     <div class="bld b1"></div><div class="bld b2"></div><div class="bld b3"></div><div class="lamp"></div><div class="fog"></div>
-    ${fpanel('p',game.name,game.level,res.startHp,maxP,[['Ataque',d.attack],['Defesa',d.defense],['Crítico',d.crit+'%'],['Esquiva',d.dodge+'%'],['Arma',esc(wp)]],playerOutfit())}
-    ${fpanel('r',r.name,r.level,r.hp,r.hp,[['Ataque',r.attack],['Defesa',r.defense],['Crítico','5%'],['Esquiva','3%'],['Título',r.title]],rivalOutfit(RIVALS.indexOf(r)))}
+    ${fpanel('p',game.name,game.level,res.startHp,maxP,[['Ataque',d.attack],['Defesa',d.defense],['Crítico',d.crit+'%'],['Esquiva',d.dodge+'%'],['Arma',esc(wp)]],playerOutfit(),pWeaponId)}
+    ${fpanel('r',r.name,r.level,r.hp,r.hp,[['Ataque',r.attack],['Defesa',r.defense],['Crítico','5%'],['Esquiva','3%'],['Arma',rw.name],['Título',r.title]],rivalOutfit(rivalIndex),rWeaponId)}
     <div class="flog" id="log"></div>
     <div class="turn" id="turn"></div>
     <button class="btn ghost fskip" id="skip">Pular ⏭</button>
@@ -1265,10 +1253,18 @@ function showFight(r,res){
   const rel=n=>{const a=alley.getBoundingClientRect(),b=n.getBoundingClientRect();return{x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2}};
   const pop=(w,txt,cls)=>{const port=el.querySelector('#port-'+w),c=rel(port);const p=document.createElement('div');
     p.className='fpop '+(cls||'');p.textContent=txt;p.style.left=c.x+'px';p.style.top=(c.y-40)+'px';alley.appendChild(p);setTimeout(()=>p.remove(),1200)};
-  const blood=(w,big)=>{const port=el.querySelector('#port-'+w);const n=big?9:4;
-    for(let k=0;k<n;k++){const s=document.createElement('div');s.className='blood';const z=rnd(10,big?46:28);
-      s.style.width=s.style.height=z+'px';s.style.left=rnd(10,85)+'%';s.style.top=rnd(10,80)+'%';port.appendChild(s);
-      if(!big)setTimeout(()=>s.classList.add('fade'),900)}};
+  const impactFX=(w,critical=false)=>{
+    const port=el.querySelector('#port-'+w),burst=document.createElement('div');
+    burst.className='impact-burst'+(critical?' crit':'');
+    burst.style.left=rnd(35,68)+'%';burst.style.top=rnd(34,72)+'%';
+    for(let k=0;k<8;k++){
+      const spark=document.createElement('i'),angle=k*45,radius=rnd(12,25);
+      spark.style.setProperty('--dx',`${Math.cos(angle*Math.PI/180)*radius}px`);
+      spark.style.setProperty('--dy',`${Math.sin(angle*Math.PI/180)*radius}px`);
+      spark.style.setProperty('--angle',`${angle}deg`);burst.appendChild(spark);
+    }
+    port.appendChild(burst);setTimeout(()=>burst.remove(),700);
+  };
   function shoot(L){
     const pl=L.actor==='player',sh=pl?'p':'r',tg=pl?'r':'p';
     const spriteS=el.querySelector('#sp-'+sh),spriteT=el.querySelector('#sp-'+tg);
@@ -1277,18 +1273,19 @@ function showFight(r,res){
     spriteS.classList.add('aim');
     setTimeout(()=>{
       spriteS.classList.add('recoil');const fl=el.querySelector('#fl-'+sh);fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
-      shot(L.crit?'crit':(pl?'player':'rival'));
+      const weaponId=pl?pWeaponId:rWeaponId;
+      shot(L.crit?'crit':'shot',weaponId);
       setTimeout(()=>spriteS.classList.remove('recoil'),150);
       const a=rel(el.querySelector('#mz-'+sh)),t=rel(el.querySelector('#port-'+tg));
       const ang=Math.atan2(t.y-a.y,t.x-a.x)*180/Math.PI;
-      const b=document.createElement('div');b.className='fbullet'+(L.crit?' crit':'');alley.appendChild(b);
+      const b=document.createElement('div');b.className=`fbullet ${weaponId}${L.crit?' crit':''}`;alley.appendChild(b);
       b.animate([{left:a.x+'px',top:a.y+'px',transform:`rotate(${ang}deg)`},{left:t.x+'px',top:t.y+'px',transform:`rotate(${ang}deg)`}],{duration:skip?60:380,easing:'linear'})
        .onfinish=()=>{b.remove();spriteS.classList.remove('aim');
         if(L.dodge){swish();spriteT.classList.add('dodge');setTimeout(()=>spriteT.classList.remove('dodge'),450);pop(tg,'ESQUIVOU!','dg');
           line(pl?`💨 ${r.name} esquivou do seu tiro!`:`💨 Você esquivou do tiro de ${r.name}!`,'blue');return}
         spriteT.classList.add('hurt');setTimeout(()=>spriteT.classList.remove('hurt'),400);hit();
         if(L.crit){alley.classList.add('shake');setTimeout(()=>alley.classList.remove('shake'),300)}
-        blood(tg,false);pop(tg,(L.crit?'CRÍTICO! ':'')+'-'+fmt(L.dmg),L.crit?'cr':'');
+        impactFX(tg,L.crit);pop(tg,(L.crit?'CRÍTICO! ':'')+'-'+fmt(L.dmg),L.crit?'cr':'');
         if(pl)setHp('r',L.rhp,r.hp);else setHp('p',L.php,maxP);
         line(pl?`🔫 Você acertou ${r.name}: <b>${fmt(L.dmg)}</b> de dano${L.crit?' <span class="gold">CRÍTICO!</span>':''}`
                :`🩸 ${r.name} te acertou: <b>${fmt(L.dmg)}</b> de dano${L.crit?' <span class="gold">CRÍTICO!</span>':''}`,pl?'':'red')};
@@ -1302,7 +1299,7 @@ function showFight(r,res){
     clearTimeout(timer);const sk=el.querySelector('#skip');if(sk)sk.remove();turnEl.textContent='';
     const last=[...res.log].reverse(),lp=last.find(x=>x.php!==undefined),lr=last.find(x=>x.rhp!==undefined);
     setHp('p',lp?lp.php:res.startHp,maxP);setHp('r',lr?lr.rhp:r.hp,r.hp);
-    blood(res.win?'r':'p',true);el.querySelector('#sp-'+(res.win?'r':'p')).classList.add('lost');
+    impactFX(res.win?'r':'p',true);el.querySelector('#sp-'+(res.win?'r':'p')).classList.add('lost');
     fanfare(res.win);
     const box=document.createElement('div');box.className='fres';
     box.innerHTML=`<div class="ribbon ${res.win?'win':''}">${res.win?'Vitória':'Derrota'}</div>
