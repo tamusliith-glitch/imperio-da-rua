@@ -510,6 +510,11 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .impact-burst.crit i{background:linear-gradient(#fff,#ffd966 55%,transparent);box-shadow:0 0 12px #ffd966}
 @keyframes impact{0%{opacity:0;scale:.35}15%{opacity:1;scale:1}100%{opacity:0;scale:1.55}}
 @keyframes impactSmoke{0%{opacity:.9;scale:.5}100%{opacity:0;scale:2.6}}
+.skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.skill-attribute{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#efe6cc;border:1px solid #c9b28a;border-radius:6px;padding:8px}
+.skill-attribute small{display:block;color:#57534e;font-size:11px;line-height:1.25;margin-top:3px}
+.skill-attribute .btn{flex:none;padding:6px 10px}
+@media(max-width:760px){.skill-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -716,7 +721,7 @@ function fight(s,r){
     honor=-(Math.round(dele/2)+(dele<minha?Math.round((minha-dele)*0.5)+5:0));
     s.honor=Math.max(0,minha+honor);s.hp=Math.max(1,php);
   }
-  return{win,startHp,log,cash,xp:0,honor,ups,endHp:s.hp};
+  return{win,startHp,log,cash,xp:0,honor,ups};
 }
 // ================= ESTADO =================
 let game=null;
@@ -768,7 +773,7 @@ const save=()=>game&&localStorage.setItem(SAVE,JSON.stringify(game));
 setInterval(()=>{if(game&&!document.getElementById('fight')){regen(game);save();renderHeader()}},1000);
 
 function setMsg(text,ok){flash={text,ok};render();clearTimeout(setMsg.t);setMsg.t=setTimeout(()=>{flash=null;render()},3500)}
-const upTxt=u=>u&&u.length?` ⭐ Subiu para o nível ${u[u.length-1]}! +${u.length*PTS_LEVEL} pontos.`:'';
+const upTxt=u=>u&&u.length?` ⭐ Subiu para o nível ${u[u.length-1]}! +${u.length*PTS_LEVEL} pontos de habilidade.`:'';
 
 // ================= AÇÕES =================
 const A={
@@ -821,7 +826,7 @@ function renderHeader(){
    <div class="track"><div class="fill" style="width:${mx?100:Math.min(100,game.xp/xpForLevel(game.level)*100)}%;background:linear-gradient(90deg,#0ea5e9,#38bdf8)"></div></div></div>
   <div class="pill" title="Ouro"><span>🪙</span><b>${fmt(game.cash)}</b><small>ouro</small></div>
   <div class="energybar" title="${INF_ENERGY?'Energia infinita':'Energia'}"><span>⚡</span><div class="bars"><b style="width:${INF_ENERGY?100:Math.min(100,game.energy/d.maxEnergy*100)}%"></b></div><span>${INF_ENERGY?'∞':game.energy}</span></div>
-  ${game.points>0?`<span class="tag" style="background:#fbbf24;color:#422006;border-color:#a16207;font-weight:800">★ ${game.points} pts</span>`:''}
+  ${game.points>0?`<span class="tag" title="Pontos de habilidade disponíveis" style="background:#fbbf24;color:#422006;border-color:#a16207;font-weight:800">★ ${game.points} hab.</span>`:''}
   ${somBtn()}
   <button class="btn ghost" title="Recomeçar" onclick="A.reset()">⟲</button>
   </div></div>`;
@@ -898,16 +903,16 @@ function viewChar(){
    <div class="pcard" style="padding:0;overflow:hidden">
      <div class="spritebox"><div class="psp">${spriteHTML('p',playerOutfit())}</div></div>
      <div style="padding:10px"><b style="color:#7f1d1d">${esc(game.name)}</b> <span class="tag">${playerOutfit().name}</span>
-      <div class="sub" style="margin-top:6px"><span>Nível ${game.level} de ${MAX_LEVEL}</span><span>${game.points} ponto(s) para gastar</span></div></div>
+      <div class="sub" style="margin-top:6px"><span>Nível ${game.level} de ${MAX_LEVEL}</span></div></div>
    </div>
    <div class="pcard"><h2 style="margin-top:0">Equipados</h2>
      ${SLOTS.map(s=>{const it=itemById(game.equipped[s.id]);return `<div class="prow"><span>${s.label}</span><b>${it?it.name+' '+stats(it):'—'}</b></div>`}).join('')}
      <div class="prow"><span>Crítico</span><b>${d.crit}%</b></div><div class="prow"><span>Esquiva</span><b>${d.dodge}%</b></div>
    </div></div>
-  <div class="card"><div style="display:flex;justify-content:space-between"><h2 style="margin-top:0">Atributos</h2>${game.points>0?`<span class="green">${game.points} ponto(s) disponível(is)</span>`:''}</div>
-  <div class="grid2">${ATTRS.map(a=>`<div class="box" style="display:flex;justify-content:space-between;align-items:center"><div>
+  <div class="card"><h2 style="margin-top:0">Atributos</h2>
+  <div class="grid2">${ATTRS.map(a=>`<div class="box">
    <div class="gold">${a.label}: <b style="color:#fff">${game.attrs[a.k]}</b></div><div class="dim" style="font-size:12px">${a.desc}</div>
-   <div style="font-size:13px;margin-top:3px">Atual: ${eff[a.k]}</div></div><button class="btn" onclick="A.spend('${a.k}')" ${game.points<=0?'disabled':''}>+</button></div>`).join('')}</div></div>
+   <div style="font-size:13px;margin-top:3px">Atual: ${eff[a.k]}</div></div>`).join('')}</div></div>
   <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Estatísticas de combate</h2><div class="grid3">
   ${[['⚔','Ataque',d.attack],['🛡','Defesa',d.defense],['❤','Vida máx.',d.maxHp],['🎯','Crítico',d.crit+'%'],['💨','Esquiva',d.dodge+'%']]
    .map(s=>`<div class="box" style="text-align:center"><div style="font-size:20px">${s[0]}</div><div style="font-size:24px;font-weight:800">${s[2]}</div><div class="dim" style="font-size:12px">${s[1]}</div></div>`).join('')}</div></div>
@@ -934,6 +939,15 @@ function viewEquip(){
         <span class="lvl">Nível ${game.level}</span></div>
       <div class="pstats">${[['Vida atual',game.hp+' / '+d.maxHp],['Força de ataque',d.attack],['Defesa',d.defense],['Sorte',d.crit+'%'],['Esquiva',d.dodge+'%']]
         .map(r=>`<div class="prow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
+    </div>
+    <div class="pcard" style="margin-top:12px">
+      <div class="phead"><b style="color:#7f1d1d">Pontos de habilidade</b>
+        <span class="lvl">${game.points} disponível(is)</span></div>
+      <p class="dim" style="font-size:12px;margin:0 0 8px">Cada nível concede ${PTS_LEVEL} pontos. Escolha um atributo para melhorar.</p>
+      <div class="skill-grid">${ATTRS.map(a=>`<div class="skill-attribute">
+        <div><b>${a.label}: ${game.attrs[a.k]}</b><small>${a.desc}</small></div>
+        <button class="btn" onclick="A.spend('${a.k}')" ${game.points<=0?'disabled':''}>+1</button>
+      </div>`).join('')}</div>
     </div>
     <h2>Inventário <span class="dim" style="font-size:12px">${game.inventory.length}/${MAX_SLOTS}</span></h2>
     <div class="cells">${cells}</div>
@@ -1305,7 +1319,6 @@ function showFight(r,res){
     box.innerHTML=`<div class="ribbon ${res.win?'win':''}">${res.win?'Vitória':'Derrota'}</div>
      <div class="frow"><span>🪙</span><b>${res.cash>=0?'+':''}${fmt(res.cash)} ouro</b></div>
      <div class="frow"><span>🎖</span><b>${res.honor>=0?'+':''}${fmt(res.honor)} honra</b></div>
-     <div class="frow"><span>❤</span><b>${fmt(res.endHp)} vida</b></div>
      ${res.ups.length?`<div class="green" style="font-size:13px;text-align:center">Subiu para o nível ${res.ups[res.ups.length-1]}!</div>`:''}`;
     const ok=document.createElement('button');ok.className='fok';ok.textContent='OK';ok.onclick=()=>{el.remove();render()};
     box.appendChild(ok);alley.appendChild(box);

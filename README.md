@@ -32,7 +32,7 @@ Mostra **6 equipamentos sorteados** entre todos os tipos, sempre de nível que v
 
 ### Interface
 
-Seu card com os atributos, o inventário de 25 espaços e os 7 slots de equipamento. **Para equipar, arraste o item do inventário até o slot correspondente.** O slot se acende quando aceita o item.
+Seu card, os atributos, o inventário de 25 espaços e os 7 slots de equipamento ficam na aba **Interface**. Você recebe **3 pontos de habilidade por nível** e distribui esses pontos nos atributos por essa aba. **Para equipar, arraste o item do inventário até o slot correspondente.** O slot se acende quando aceita o item.
 
 ### Rank
 
@@ -63,7 +63,7 @@ Cada peça **cresce junto com o personagem**: quanto mais alto o seu nível acim
 | Crítico | +1,5% de chance (máximo 60%) |
 | Esquiva | +1,2% de chance (máximo 40%) |
 
-Você distribui 10 pontos na criação do personagem e ganha 3 por nível, até o **nível 1000**. O crítico faz +70% de dano; a esquiva anula o dano.
+Você distribui 10 pontos na criação do personagem e ganha **3 pontos de habilidade por nível**, até o **nível 1000**. Distribua-os nos atributos pela aba **Interface**. O crítico faz +70% de dano; a esquiva anula o dano.
 
 **Energia é infinita** nesta versão: missões e duelos não gastam energia.
 
