@@ -248,8 +248,25 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .cell.locked{background:#d7cdb5;border-color:#aaa087;border-style:dashed;color:#78716c}
 .cell.locked .inv-lock{font-size:22px}
 .cell.locked .inv-unlock{font-size:10px;line-height:1.1;padding:5px 3px;white-space:normal}
+.interface-layout{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:14px;align-items:start}
+.interface-left,.interface-right{display:grid;gap:12px;min-width:0}
+.player-overview{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center}
+.profile-sprite{min-height:174px;padding:4px;overflow:hidden}
+.profile-sprite .psp{height:166px}
+.profile-details{min-width:0}
+.profile-title{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.profile-title b{color:#7f1d1d;overflow-wrap:anywhere}
+.inventory-panel h2,.loadout-panel h2{margin:0 0 8px}
+.inventory-note,.loadout-note{font-size:12px;margin:0 0 8px}
+.loadout-group{background:#efe6cc;border:1px solid #c9b28a;border-radius:7px;padding:9px}
+.loadout-group h3{margin:0 0 7px;color:#7f1d1d;font-size:14px}
+.slots.combat-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px}
+.loadout-preview{margin-top:10px}
+@media(max-width:950px){.interface-layout{grid-template-columns:1fr}}
+@media(max-width:520px){.player-overview{grid-template-columns:94px minmax(0,1fr);gap:8px}.profile-sprite{min-height:140px}.profile-sprite .psp{transform:scale(.8);transform-origin:bottom center;height:140px}.cells{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.header2 .hwrap{flex-wrap:wrap;justify-content:center;gap:6px;padding:6px}.header2 .hbar{width:120px}.header2 .energybar{width:110px}}
 .gpreview{background:#f7f1e0;border:2px solid #c9b28a;border-radius:8px;padding:14px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.gpreview .gn{font-weight:800;color:#7f1d1d}
+.gpreview .gn{width:auto;height:auto;border:0;border-radius:0;position:static;font-weight:800;color:#7f1d1d}
 .tag.leg{background:#fbbf24;color:#422006;border-color:#a16207;font-weight:800}
 /* desenho da arma */
 .gdraw{position:relative;display:inline-block}
@@ -987,15 +1004,25 @@ function viewEquip(){
       ${it?`<div class="cart">${it.slot==='weapon'?gunHTML(it):gearHTML(it)}</div><span class="cn">${it.name}</span>`:'<span class="cempty">+</span>'}</div>`;
   }).join('');
   const w=itemById(game.equipped.weapon);
-  return `<div class="two">
-   <div>
-    <div class="pcard">
-      <div class="phead"><span class="gold" style="font-weight:800;font-size:17px">${esc(game.name)}</span>
-        <span class="lvl">Nível ${game.level}</span></div>
-      <div class="pstats">${[['Vida atual',game.hp+' / '+d.maxHp],['Força de ataque',d.attack],['Defesa',d.defense],['Sorte',d.crit+'%'],['Esquiva',d.dodge+'%']]
-        .map(r=>`<div class="prow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
+  const renderSlots=list=>list.map(s=>{const it=itemById(game.equipped[s.id]);
+    return `<div class="slot ${it?'has':''}" ondragover="A.dragOver(event)" ondragleave="A.dragLeave(event)" ondrop="A.drop(event,'${s.id}')"
+      ${it?`draggable="true" ondragstart="A.dragStart(event,'${it.id}','equipment')" ondragend="A.dragEnd(event)" onclick="A.unequip('${s.id}')" title="${it.name} — arraste para guardar no inventário"`:''}>
+      ${it?`<div class="cart">${it.slot==='weapon'?gunHTML(it):gearHTML(it)}</div><span class="sn">${it.name}</span>`
+           :`<span class="sic">${s.ic}</span><span class="sl">${s.label}</span>`}</div>`;
+  }).join('');
+  const equipmentSlots=slots.filter(s=>s.id!=='weapon'&&s.id!=='nade');
+  const combatSlots=slots.filter(s=>s.id==='weapon'||s.id==='nade');
+  return `<div class="interface-layout">
+   <div class="interface-left">
+    <div class="pcard player-overview">
+      <div class="spritebox profile-sprite"><div class="psp">${spriteHTML('p',playerOutfit(),game.equipped.weapon)}</div></div>
+      <div class="profile-details">
+        <div class="profile-title"><b>${esc(game.name)}</b><span class="lvl">Nível ${game.level}</span></div>
+        <div class="pstats">${[['Vida',game.hp+' / '+d.maxHp],['Ataque',d.attack],['Defesa',d.defense],['Crítico',d.crit+'%'],['Esquiva',d.dodge+'%']]
+          .map(r=>`<div class="prow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
+      </div>
     </div>
-    <div class="pcard" style="margin-top:12px">
+    <div class="pcard">
       <div class="phead"><b style="color:#7f1d1d">Pontos de habilidade</b>
         <span class="lvl">${game.points} disponível(is)</span></div>
       <p class="dim" style="font-size:12px;margin:0 0 8px">Cada nível concede ${PTS_LEVEL} pontos. Escolha um atributo para melhorar.</p>
@@ -1004,22 +1031,28 @@ function viewEquip(){
         <button class="btn" onclick="A.spend('${a.k}')" ${game.points<=0?'disabled':''}>+1</button>
       </div>`).join('')}</div>
     </div>
-    <h2>Inventário <span class="dim" style="font-size:12px">${game.inventory.length} itens · ${game.inventorySlots}/${MAX_SLOTS} espaços</span></h2>
-    <div class="cells">${cells}</div>
+    <div class="pcard inventory-panel">
+      <h2>Inventário <span class="dim" style="font-size:12px">${game.inventory.length} itens · ${game.inventorySlots}/${MAX_SLOTS} espaços</span></h2>
+      <p class="dim inventory-note">Arraste um item até o equipamento para usar. Espaços adicionais custam ${fmt(INVENTORY_SLOT_COST)} ouros.</p>
+      <div class="cells">${cells}</div>
+    </div>
    </div>
-   <div>
-    <h2 style="margin-top:0">Equipamento de combate</h2>
-    <p class="dim" style="font-size:13px;margin:0 0 8px">Arraste do inventário para equipar ou do equipamento de volta para um espaço liberado.</p>
-    <div class="slots">${slots.map(s=>{const it=itemById(game.equipped[s.id]);
-      return `<div class="slot ${it?'has':''}" ondragover="A.dragOver(event)" ondragleave="A.dragLeave(event)" ondrop="A.drop(event,'${s.id}')"
-        ${it?`draggable="true" ondragstart="A.dragStart(event,'${it.id}','equipment')" ondragend="A.dragEnd(event)" onclick="A.unequip('${s.id}')" title="${it.name} — arraste para guardar no inventário"`:''}>
-        ${it?`<div class="cart">${it.slot==='weapon'?gunHTML(it):gearHTML(it)}</div><span class="sn">${it.name}</span>`
-             :`<span class="sl">${s.label}</span>`}</div>`}).join('')}</div>
-    <div class="gpreview">${w?gunHTML(w):'<span class="dim">Nenhuma arma equipada</span>'}
-      ${w?`<div class="gn">${w.name} ${w.legend?'<span class="tag leg">LENDÁRIA</span>':''}</div>
-        <div class="sub">${stats(w)} ${w.crit?`<span class="gold">🎯 +${w.crit}% crítico</span>`:''}</div>`:''}</div>
-    <p class="dim" style="font-size:13px;margin-top:12px">Cada item equipado libera seu espaço no inventário. Para guardar, arraste-o para um espaço livre ou clique no slot.</p>
-   </div></div>`;
+   <div class="interface-right">
+    <div class="pcard loadout-panel">
+      <h2>Equipamento</h2>
+      <p class="dim loadout-note">Uniforme, proteção e acessórios equipados.</p>
+      <div class="loadout-group"><h3>Farda e proteção</h3><div class="slots">${renderSlots(equipmentSlots)}</div></div>
+    </div>
+    <div class="pcard loadout-panel">
+      <h2>Equipamento de combate</h2>
+      <p class="dim loadout-note">Arraste os itens de volta para um espaço livre ou clique para guardar.</p>
+      <div class="loadout-group"><h3>Armas e explosivos</h3><div class="slots combat-grid">${renderSlots(combatSlots)}</div></div>
+      <div class="gpreview loadout-preview">${w?gunHTML(w):'<span class="dim">Nenhuma arma equipada</span>'}
+        ${w?`<div class="gn">${w.name} ${w.legend?'<span class="tag leg">LENDÁRIA</span>':''}</div>
+          <div class="sub">${stats(w)} ${w.crit?`<span class="gold">🎯 +${w.crit}% crítico</span>`:''}</div>`:''}</div>
+    </div>
+   </div>
+  </div>`;
 }
 function viewMisc(){
   return `<h2 style="margin-top:0">Diversos</h2>

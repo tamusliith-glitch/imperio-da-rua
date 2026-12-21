@@ -32,7 +32,7 @@ Mostra **6 itens por vez: 2 armas e 4 equipamentos variados**, sempre de nível 
 
 ### Interface
 
-Seu card, os atributos, o inventário e os 7 slots de equipamento ficam na aba **Interface**. O inventário começa com **10 espaços**; cada espaço extra custa **5.000 ouros**, até o limite de 25. Ao equipar, o item sai do inventário e não ocupa espaço. Arraste-o de volta para um espaço livre para guardá-lo novamente. Você recebe **3 pontos de habilidade por nível** e distribui esses pontos nos atributos nessa aba.
+Na aba principal **Interface**, o personagem e o inventário ficam à esquerda; à direita, os itens são separados em **Equipamento** e **Equipamento de combate**. O inventário começa com **10 espaços**; cada espaço extra custa **5.000 ouros**, até o limite de 25. Ao equipar, o item sai do inventário e não ocupa espaço. Arraste-o de volta para um espaço livre para guardá-lo novamente. Você recebe **3 pontos de habilidade por nível** e distribui esses pontos nessa aba.
 
 ### Rank
 
