@@ -1,2 +1,92 @@
-# imperio-da-rua
-Império da Rua — jogo de navegador estilo RPG de crime/gangues, com missões, duelos animados, loja rotativa, rank e equipamentos de época das Guerras Mundiais.
+# Império da Rua
+
+Jogo de navegador no estilo RPG de crime e gangues, com missões, duelos animados, loja rotativa e equipamentos de época das Guerras Mundiais.
+
+É um **arquivo único** (`imperio-da-rua.html`): abre com dois cliques em qualquer navegador, no computador ou no celular. Não precisa instalar nada, não tem servidor e o progresso fica salvo no próprio navegador.
+
+## Como abrir
+
+1. Baixe o arquivo `imperio-da-rua.html`.
+2. Dê dois cliques nele. O jogo abre no navegador.
+
+## Como jogar
+
+**Você é um capanga subindo na rua.** Começa como gângster de chapéu fedora e vai trocando de farda conforme sobe de nível e compra equipamento.
+
+### Missões
+
+Único jeito de ganhar XP e subir de nível. Cada missão dá ouro, XP e 2 de honra. São 12 missões em 3 bairros (Becos do Porto, Centro Velho e Zona Nobre), e os bairros liberam conforme o nível. Cada missão pede uma **defesa exigida** — não basta ter número alto, é preciso o equipamento certo.
+
+### Duelos
+
+Valem **ouro e honra**, nunca XP. Ganhar dá ouro e honra; perder tira honra e devolve bem pouco ouro. As regras de honra:
+
+- Vencer quem tem **mais** honra que você rende honra extra.
+- Perder para quem tem **menos** honra custa honra extra.
+
+Todo duelo **começa com a vida cheia**, e a luta é animada: os personagens sacam a arma, o braço sobe para mirar, sai o clarão no cano e o projétil cruza a tela. São 2 segundos entre cada ataque, com crítico em dourado e esquiva. O som do tiro é gerado pelo próprio navegador, com um botão 🔇 no topo para desligar.
+
+### Loja
+
+Mostra **6 equipamentos sorteados** entre todos os tipos, sempre de nível que você já alcança. O botão *Sortear novamente* troca o estoque na hora. Comprar manda o item direto para o inventário.
+
+### Interface
+
+Seu card com os atributos, o inventário de 25 espaços e os 7 slots de equipamento. **Para equipar, arraste o item do inventário até o slot correspondente.** O slot se acende quando aceita o item.
+
+### Rank
+
+Três listas lado a lado — **level, ouro e honra** — com oito rivais da cidade e você. Sua linha fica destacada, e os três primeiros lugares ganham medalha.
+
+## Equipamentos
+
+| Categoria | Exemplos |
+|---|---|
+| Armas (10 + 2 lendárias) | Revólver Webley, Luger P08, Mosin-Nagant, MP40, M1 Garand, StG 44 |
+| Capacetes | Brodie (1ª Guerra), Capacete de Aço M1, Capacete de Comando (lendário) |
+| Coletes | Algodão, Couro, Aço, à Prova de Balas, Balístico de Elite (lendário) |
+| Máscaras de gás | MK-1, M2A2, Máscara de Caveira |
+| Granadas | Mills, MK 2, Granada de Cabo |
+| Coturnos | Amarração, Trincheira, Paraquedista, Assaltos (lendário) |
+| Acessórios | Soco-inglês, Relógio de ouro, Charuto, Anel do Padrinho |
+
+**As duas lendárias:** Red 9 de Trincheira (1ª Guerra, nível 40) e PPSh-41 Dourada (2ª Guerra, nível 70).
+
+Cada peça **cresce junto com o personagem**: quanto mais alto o seu nível acima do nível exigido, melhores ficam os status. As lendárias escalam mais rápido.
+
+## Atributos
+
+| Atributo | Efeito por ponto |
+|---|---|
+| Força | +4 de ataque e +0,5 de defesa |
+| Vida | +15 de vida e +1 de energia |
+| Crítico | +1,5% de chance (máximo 60%) |
+| Esquiva | +1,2% de chance (máximo 40%) |
+
+Você distribui 10 pontos na criação do personagem e ganha 3 por nível, até o **nível 1000**. O crítico faz +70% de dano; a esquiva anula o dano.
+
+**Energia é infinita** nesta versão: missões e duelos não gastam energia.
+
+## Rivais
+
+Os oito rivais seguem a ordem das guerras:
+
+- **1ª Guerra** (cáqui, capacete Brodie, rifle): Zé Navalha, Tonhão, Dona Cida, Lobo
+- **2ª Guerra** (verde-oliva, capacete de aço, submetralhadora): Doutor Sombra, Caveira
+- **Comandantes** (capote longo, dragonas e fivela dourada): Baronesa, O Padrinho
+
+Cada um tem marca própria — cicatriz, olhos vermelhos, óculos escuros, máscara, bigode branco.
+
+## Detalhes técnicos
+
+- Arquivo único, sem dependências e sem internet: HTML, CSS e JavaScript puros.
+- Todo o visual é **desenhado em código**: os personagens são pixel art montada com divs, e as armas e equipamentos são desenhados em CSS. Não depende de nenhuma imagem externa, então nunca falha ao carregar.
+- O som dos tiros é gerado pela Web Audio API — também sem arquivo de áudio.
+- O progresso é salvo no `localStorage` do navegador, com migração automática quando a estrutura dos dados muda.
+
+## Próximos passos sugeridos
+
+- Granadas explodindo na luta, com arremesso e explosão.
+- Arte ilustrada para os personagens, no lugar da pixel art.
+- Missões com tempo, gangues e PvP de verdade.
+- Ajuste fino do balanceamento (preços, dano e XP são um primeiro chute).
