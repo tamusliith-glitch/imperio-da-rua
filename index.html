@@ -601,7 +601,7 @@ const xpForLevel=l=>Math.round(45*Math.pow(l,1.42));
 function derive(s){
   let atk=5+s.attrs.forca*4, def=2+Math.floor(s.attrs.forca*.5), hp=80+s.attrs.vida*15;
   let critBonus=0,dodgeBonus=0;
-  for(const sl of EQUIP_SLOTS){const it=itemById(s.equipped[sl.id]);
+  for(const sl of EQUIP_SLOTS){const it=itemById(s.equipped[sl]);
     if(it){const v=iv(it,s.level);atk+=v.attack;def+=v.defense;hp+=v.hp;critBonus+=v.crit;dodgeBonus+=v.dodge}}
   return {attack:atk,defense:def,maxHp:hp,maxEnergy:Math.min(100,20+s.attrs.vida),
     crit:Math.min(60,+(5+s.attrs.critico*1.5+critBonus).toFixed(1)),
@@ -739,6 +739,7 @@ const A={
     const res=fight(game,r);save();showFight(r,res)},
   buy(id){const it=itemById(id);
     if(game.cash<it.price||game.level<it.reqLevel)return setMsg('Ouro insuficiente ou nível baixo.',false);
+    if(!game.inventory.includes(id)&&game.inventory.length>=MAX_SLOTS)return setMsg('Inventário cheio. Libere um espaço antes de comprar.',false);
     game.cash-=it.price;
     if(!game.inventory.includes(id))game.inventory.push(id);   // vai direto para o inventário, sem equipar
     save();setMsg(`${it.name} foi para o inventário. Arraste até a aba de equipamento para usar.`,true)},
@@ -834,7 +835,7 @@ function viewShop(){
       🔄 Sortear novamente</button>
   </div>
   <div class="shopgrid">${list.map(it=>{const own=game.inventory.includes(it.id),eq=game.equipped[it.slot]===it.id,
-    lk=game.level<it.reqLevel,poor=game.cash<it.price;const v=iv(it,game.level);
+    lk=game.level<it.reqLevel,poor=game.cash<it.price,full=game.inventory.length>=MAX_SLOTS;const v=iv(it,game.level);
     const sl=SLOTS.find(x=>x.id===it.slot)||{label:''};
     return `<div class="sitem ${it.legend?'legend':''} ${eq?'eq':''}">
       <div class="sart">${it.slot==='weapon'?gunHTML(it):gearHTML(it)}</div>
@@ -843,7 +844,7 @@ function viewShop(){
       <div class="sstats">${stats(it,game.level)}<span>Nv ${it.reqLevel}</span></div>
       <div class="sprice">🪙 ${fmt(it.price)} ouro</div>
       ${own?`<button class="btn blue" onclick="A.equip('${it.id}')" ${eq||lk?'disabled':''}>${eq?'Equipado ✓':'Equipar'}</button>`
-        :`<button class="btn" onclick="A.buy('${it.id}')" ${lk||poor?'disabled':''}>${lk?'🔒 Nível '+it.reqLevel:'Comprar'}</button>`}
+        :`<button class="btn" onclick="A.buy('${it.id}')" ${lk||poor||full?'disabled':''}>${lk?'🔒 Nível '+it.reqLevel:full?'Inventário cheio':'Comprar'}</button>`}
     </div>`}).join('')}</div>
   <div class="pcard" style="margin-top:14px"><b style="color:#7f1d1d">Defesa atual: ${d.defense}</b>
    <span class="dim"> — o status de cada peça cresce junto com o seu nível.</span></div>`;

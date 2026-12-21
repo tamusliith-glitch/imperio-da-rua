@@ -82,7 +82,7 @@ Cada um tem marca própria — cicatriz, olhos vermelhos, óculos escuros, másc
 - Arquivo único, sem dependências e sem internet: HTML, CSS e JavaScript puros.
 - Todo o visual é **desenhado em código**: os personagens são pixel art montada com divs, e as armas e equipamentos são desenhados em CSS. Não depende de nenhuma imagem externa, então nunca falha ao carregar.
 - O som dos tiros é gerado pela Web Audio API — também sem arquivo de áudio.
-- O progresso é salvo no `localStorage` do navegador, com migração automática quando a estrutura dos dados muda.
+- O progresso é salvo no `localStorage` do navegador. Se o estoque da loja estiver ausente ou vazio ao carregar, um novo estoque é gerado automaticamente.
 
 ## Próximos passos sugeridos
 
