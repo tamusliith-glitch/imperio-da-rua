@@ -521,7 +521,7 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 <div id="app"></div>
 <script>
 // ================= DADOS =================
-const SAVE='imperio-da-rua-v3', MAX_LEVEL=1000, PTS_LEVEL=3, MAX_ENERGY=200, MAX_SLOTS=25;
+const SAVE='imperio-da-rua-v3', MAX_LEVEL=1000, PTS_LEVEL=3, MAX_ENERGY=200, MAX_SLOTS=25, SHOP_VERSION=2;
 const DISTRICTS=[{name:'Becos do Porto',min:1},{name:'Centro Velho',min:5},{name:'Zona Nobre',min:10}];
 const MISSIONS=[
 ['Roubar carteiras','Becos do Porto',1,3,2,20,80,12],['Vigiar a esquina','Becos do Porto',1,4,4,35,110,16],
@@ -545,14 +545,29 @@ const EQUIP_SLOTS=['weapon','cap','armor','mask','nade','boots','acc'];
 const ITEMS=[
 // ===== ARMAS =====
 {id:'webley',slot:'weapon',name:'Revólver Webley',era:'1ª Guerra',attack:6,price:0,reqLevel:1,g:[.5,0,0]},
+{id:'mauser71',slot:'weapon',name:'Mauser M/71',era:'1ª Guerra',attack:9,price:160,reqLevel:1,g:[.6,0,0]},
 {id:'espada',slot:'weapon',name:'Espada de Trincheira',era:'1ª Guerra',attack:10,price:250,reqLevel:2,g:[.8,0,0]},
+{id:'mauser7184',slot:'weapon',name:'Mauser M/71-84',era:'1ª Guerra',attack:13,price:360,reqLevel:2,g:[.8,0,0]},
+{id:'gewehr88',slot:'weapon',name:'Gewehr 1888',era:'1ª Guerra',attack:17,price:520,reqLevel:3,g:[.9,0,0]},
 {id:'luger',slot:'weapon',name:'Luger P08',era:'1ª Guerra',attack:15,price:600,reqLevel:4,g:[1,0,0]},
+{id:'c96',slot:'weapon',name:'Mauser C96',era:'1ª Guerra',attack:19,price:900,reqLevel:4,g:[1.1,0,.02]},
 {id:'mosin',slot:'weapon',name:'Mosin-Nagant',era:'1ª Guerra',attack:22,price:1300,reqLevel:6,g:[1.3,0,0]},
+{id:'gewehr98',slot:'weapon',name:'Gewehr 98',era:'1ª Guerra',attack:31,price:2200,reqLevel:7,g:[1.5,0,0]},
 {id:'m97',slot:'weapon',name:'Escopeta M97',era:'2ª Guerra',attack:30,price:2400,reqLevel:8,g:[1.6,0,.05]},
+{id:'p38',slot:'weapon',name:'Walther P38',era:'2ª Guerra',attack:36,price:3300,reqLevel:9,g:[1.7,0,.03]},
 {id:'lewis',slot:'weapon',name:'Metralhadora Lewis',era:'1ª Guerra',attack:38,price:4000,reqLevel:10,g:[1.9,0,0]},
+{id:'waltherpp',slot:'weapon',name:'Walther PP',era:'2ª Guerra',attack:43,price:4900,reqLevel:11,g:[2,0,.04]},
+{id:'waltherppk',slot:'weapon',name:'Walther PPK',era:'2ª Guerra',attack:46,price:5800,reqLevel:12,g:[2.1,0,.04]},
 {id:'thompson',slot:'weapon',name:'Thompson',era:'2ª Guerra',attack:48,price:6500,reqLevel:12,g:[2.2,0,.05]},
+{id:'tt33',slot:'weapon',name:'Tokarev TT-33',era:'2ª Guerra',attack:55,price:7800,reqLevel:13,g:[2.4,0,.05]},
+{id:'sauer38h',slot:'weapon',name:'Sauer 38H',era:'2ª Guerra',attack:59,price:9800,reqLevel:14,g:[2.5,0,.05]},
 {id:'mp40',slot:'weapon',name:'MP40',era:'2ª Guerra',attack:58,price:9500,reqLevel:14,g:[2.6,0,.06]},
+{id:'kar98k',slot:'weapon',name:'Karabiner 98k',era:'2ª Guerra',attack:66,price:12500,reqLevel:15,g:[2.8,0,.05]},
+{id:'mauserhsc',slot:'weapon',name:'Mauser HSc',era:'2ª Guerra',attack:68,price:14500,reqLevel:16,g:[2.9,0,.06]},
 {id:'garand',slot:'weapon',name:'M1 Garand',era:'2ª Guerra',attack:70,price:14000,reqLevel:16,g:[3,0,.06]},
+{id:'dp28',slot:'weapon',name:'Metralhadora DP-28',era:'2ª Guerra',attack:78,price:18000,reqLevel:17,g:[3.3,0,.06]},
+{id:'volkspistole45',slot:'weapon',name:'Volkspistole 45',era:'2ª Guerra',attack:81,price:19000,reqLevel:18,g:[3.4,0,.06]},
+{id:'pps43',slot:'weapon',name:'Submetralhadora PPS-43',era:'2ª Guerra',attack:84,price:19500,reqLevel:18,g:[3.5,0,.07]},
 {id:'stg44',slot:'weapon',name:'StG 44',era:'2ª Guerra',attack:85,price:21000,reqLevel:19,g:[3.6,0,.08]},
 {id:'red9',slot:'weapon',name:'Red 9 de Trincheira',era:'LENDÁRIA • 1ª Guerra',legend:true,attack:150,crit:8,price:120000,reqLevel:40,g:[5,0,.1]},
 {id:'ppsh41',slot:'weapon',name:'PPSh-41 Dourada',era:'LENDÁRIA • 2ª Guerra',legend:true,attack:230,crit:12,price:320000,reqLevel:70,g:[7,0,.12]},
@@ -609,16 +624,17 @@ const INF_SHOP=true;                   // ligado: sortear a loja sem esperar
 function rollStock(level){
   const pool=ITEMS.filter(i=>i.price>0&&i.reqLevel<=Math.min(MAX_LEVEL,level+2));
   const out=[];const usados=new Set();
-  // embaralha e evita repetir o mesmo slot duas vezes
+  // Mantém duas armas na vitrine e varia os demais equipamentos.
   const embaralha=arr=>arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
-  const slotsUsados=new Set();
-  for(const it of embaralha(pool)){
+  const weapons=embaralha(pool.filter(i=>i.slot==='weapon'));
+  const gear=embaralha(pool.filter(i=>i.slot!=='weapon'));
+  for(const it of weapons.slice(0,2)){out.push(it.id);usados.add(it.id)}
+  const slotsUsados=new Map();
+  for(const it of gear){
     if(out.length>=SHOP_SLOTS)break;
-    if(usados.has(it.id))continue;
-    // no máximo 2 peças do mesmo tipo, para variar
-    const n=out.filter(x=>itemById(x).slot===it.slot).length;
+    const n=slotsUsados.get(it.slot)||0;
     if(n>=2)continue;
-    out.push(it.id);usados.add(it.id);
+    out.push(it.id);usados.add(it.id);slotsUsados.set(it.slot,n+1);
   }
   // completa se faltar
   for(const it of embaralha(pool)){if(out.length>=SHOP_SLOTS)break;if(!usados.has(it.id)){out.push(it.id);usados.add(it.id)}}
@@ -629,7 +645,7 @@ function shopReady(s){return INF_SHOP||shopLeft(s)<=0}
 function canRefresh(s){return shopReady(s)}
 function refreshShop(s,force){
   if(!force&&!canRefresh(s))return false;
-  s.shopAt=Date.now();s.stock=rollStock(s.level);return true;
+  s.shopAt=Date.now();s.stock=rollStock(s.level);s.shopVersion=SHOP_VERSION;return true;
 }
 function hms(ms){const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
   return `${h}h ${String(m).padStart(2,'0')}min`}
@@ -726,7 +742,7 @@ function fight(s,r){
 // ================= ESTADO =================
 let game=null;
 try{const raw=localStorage.getItem(SAVE);if(raw){game=JSON.parse(raw);regen(game);
-  if(!game.stock||!game.stock.length)refreshShop(game,true);}}catch(e){game=null}
+  if(!game.stock||!game.stock.length||game.shopVersion!==SHOP_VERSION)refreshShop(game,true);}}catch(e){game=null}
 let view='equip', flash=null, shopSlot='weapon';
 const SIDEMENU=[{id:'equip',ic:'🎖',tx:'Interface'},{id:'missions',ic:'🎯',tx:'Missões'},
   {id:'rivals',ic:'⚔',tx:'Duelos'},{id:'shop',ic:'🏪',tx:'Loja'},
@@ -877,7 +893,7 @@ function viewShop(){
   const ready=canRefresh(game);
   return `<div class="shophead">
     <div><b style="color:#7f1d1d;font-size:16px">Loja de equipamento de combate</b>
-      <div class="dim" style="font-size:12px">6 vagas sorteadas entre todos os equipamentos. Sorteie quantas vezes quiser.</div></div>
+      <div class="dim" style="font-size:12px">6 vagas: 2 armas e 4 equipamentos variados. Sorteie quantas vezes quiser.</div></div>
     <button class="btn ${ready?'':'ghost'}" onclick="A.renew()" ${ready?'':'disabled'}>
       🔄 Sortear novamente</button>
   </div>
@@ -995,24 +1011,24 @@ function render(){
 // ================= UNIFORMES VETORIAIS =================
 // Cada uniforme define as cores e as peças do sprite.
 const OUTFITS={
-  ww1:{name:'Farda 1ª Guerra',tag:'ww1',skin:'#d9a878',skinD:'#b07f52',coat:'#6f5d34',coat2:'#84713f',coatD:'#4d4023',
-    pants:'#5c4d2c',helmet:'#4b4a42',helmet2:'#605f54',hat:'brodie',strap:'#4a3520',collar:'#57482a',
-    buckle:'#c8a94a',boots:'#3a3025',eye:'#241a12',gun:'rifle',scarf:'#8a7a4a'},
-  ww2:{name:'Farda 2ª Guerra',tag:'ww2',skin:'#dfae80',skinD:'#b58757',coat:'#4a5240',coat2:'#5d6647',coatD:'#333a2c',
-    pants:'#3f4636',helmet:'#6b6f57',helmet2:'#7f846a',hat:'steel',strap:'#3a3f2e',collar:'#3c4234',
-    buckle:'#9aa07d',boots:'#2f2f28',eye:'#241a12',gun:'smg',scarf:'#d6d3d1'},
+  ww1:{name:'Farda 1ª Guerra',tag:'ww1',skin:'#d9a878',skinD:'#b07f52',coat:'#65734b',coat2:'#7b885b',coatD:'#434d35',
+    pants:'#4d583d',helmet:'#4b5143',helmet2:'#656d59',hat:'brodie',strap:'#4a4432',collar:'#515d40',
+    webbing:'#a08a60',pouch:'#51442c',gaiters:'#89806a',buckle:'#c8a94a',boots:'#3a3025',eye:'#241a12',gun:'rifle',scarf:'#8a7a4a'},
+  ww2:{name:'Farda 2ª Guerra',tag:'ww2',skin:'#dfae80',skinD:'#b58757',coat:'#897b56',coat2:'#a08f63',coatD:'#5c513b',
+    pants:'#8b7b57',helmet:'#454944',helmet2:'#62665e',hat:'steel',strap:'#4a4434',collar:'#756747',
+    webbing:'#b4a37b',pouch:'#514c39',gaiters:'#777968',buckle:'#9aa07d',boots:'#242321',eye:'#241a12',gun:'smg',scarf:'#d6d3d1'},
   boss:{name:'Comandante',tag:'boss',skin:'#e3b892',skinD:'#b98f62',coat:'#3f4634',coat2:'#4d5540',coatD:'#2a3024',
     pants:'#2f3527',helmet:'#545845',helmet2:'#666b53',hat:'officer',strap:'#2c3024',collar:'#2b3022',
-    buckle:'#d4af37',medal:true,boots:'#23231d',eye:'#241a12',gun:'smg',long:true,scarf:'#c9b28a'},
+    webbing:'#93896a',pouch:'#393c2e',gaiters:'#5c5e50',buckle:'#d4af37',medal:true,boots:'#23231d',eye:'#241a12',gun:'smg',long:true,scarf:'#c9b28a'},
   gang:{name:'Gângster',tag:'',skin:'#cf9f76',skinD:'#a3764f',coat:'#211e1c',coat2:'#35322e',coatD:'#111',
     pants:'#292524',helmet:'#1c1917',helmet2:'#2b2724',hat:'fedora',strap:'#111',collar:'#f5f5f4',
     buckle:'#c8a94a',boots:'#111',eye:'#111',gun:'pistol',scarf:'#e7e5e4'},
-  red9:{name:'Farda de elite • 1ª Guerra',tag:'ww1',skin:'#d9a878',skinD:'#b07f52',coat:'#6f5d34',coat2:'#8b7a48',
-    coatD:'#4d4023',pants:'#5c4d2c',helmet:'#4b4a42',helmet2:'#63625a',hat:'brodie',strap:'#7a1d1d',
-    collar:'#57482a',buckle:'#d4af37',medal:true,boots:'#3a3025',eye:'#241a12',gun:'pistol',gold:true,long:true},
-  ppsh:{name:'Farda de elite • 2ª Guerra',tag:'ww2',skin:'#dfae80',skinD:'#b58757',coat:'#4a5240',coat2:'#67714f',
-    coatD:'#333a2c',pants:'#3f4636',helmet:'#6b6f57',helmet2:'#878c72',hat:'steel',strap:'#7a1d1d',
-    collar:'#3c4234',buckle:'#d4af37',medal:true,boots:'#2f2f28',eye:'#241a12',gun:'smg',gold:true,long:true},
+  red9:{name:'Farda de elite • 1ª Guerra',tag:'ww1',skin:'#d9a878',skinD:'#b07f52',coat:'#65734b',coat2:'#8b965f',
+    coatD:'#434d35',pants:'#4d583d',helmet:'#4b5143',helmet2:'#656d59',hat:'brodie',strap:'#7a1d1d',
+    collar:'#515d40',buckle:'#d4af37',medal:true,boots:'#3a3025',eye:'#241a12',gun:'pistol',gold:true,long:true},
+  ppsh:{name:'Farda de elite • 2ª Guerra',tag:'ww2',skin:'#dfae80',skinD:'#b58757',coat:'#897b56',coat2:'#aa9869',
+    coatD:'#5c513b',pants:'#8b7b57',helmet:'#454944',helmet2:'#6e7168',hat:'steel',strap:'#7a1d1d',
+    collar:'#756747',buckle:'#d4af37',medal:true,boots:'#242321',eye:'#241a12',gun:'smg',gold:true,long:true},
   r_ze:{name:'Farda 1ª Guerra',tag:'ww1',skin:'#cf9b6a',skinD:'#a3743f',coat:'#6f5d34',coat2:'#84713f',coatD:'#4d4023',
     pants:'#5c4d2c',helmet:'#4b4a42',helmet2:'#605f54',hat:'brodie',strap:'#4a3520',collar:'#57482a',
     buckle:'#c8a94a',boots:'#3a3025',eye:'#241a12',gun:'rifle',scar:true},
@@ -1039,24 +1055,38 @@ const OUTFITS={
     buckle:'#d4af37',medal:true,boots:'#23231d',eye:'#241a12',gun:'smg',white:true,long:true,scarf:'#c9b28a'}
 };
 /* ============================================================
-   SOLDADO EM PIXEL ART — grade de 32x56 pixels, cada pixel = 5px
-   Desenhado peça por peça: capacete, rosto, capote, cinto,
-   cartucheiras, pernas e botas. Só código, sem imagem externa.
+   SOLDADOS VETORIAIS — uniforme, correame, cartucheiras e botas
+   são desenhados em SVG para combinar com as armas da época.
    ============================================================ */
-// Metadados das armas: [rótulo, largura, altura, cor metálica, cor do corpo, detalhe]
+// Metadados das armas: [rótulo, largura, altura, metal, madeira, detalhe, silhueta]
 const GUNART={
-  webley:['revólver',46,20,'#3f3f46','#8b5a2b','cilindro'],
-  luger:['pistola',44,20,'#2f2f33','#5c3a1a','ferrolho'],
-  espada:['espada',58,16,'#d6d3d1','#7c4a1e','guarda'],
-  mosin:['rifle',76,18,'#6b4a26','#8b5a2b','ferrolho'],
-  m97:['escopeta',68,20,'#4b3a22','#8b5a2b','cano duplo'],
-  lewis:['metralhadora',74,24,'#33333a','#4a3520','tambor'],
-  thompson:['submetralhadora',62,24,'#2f2f33','#8b5a2b','carregador'],
-  mp40:['submetralhadora',58,22,'#26262a','#3f3f46','carregador'],
-  garand:['rifle',80,20,'#5a4530','#8b5a2b','ferrolho'],
-  stg44:['rifle de assalto',74,24,'#2b2b30','#8b5a2b','carregador curvo'],
-  red9:['pistola lendária',52,22,'#e0bb52','#6b4a10','coroa'],
-  ppsh41:['submetralhadora lendária',66,26,'#e8c86a','#8a6a1e','tambor dourado']
+  webley:['revólver',46,20,'#3f3f46','#8b5a2b','cilindro','revolver'],
+  luger:['pistola',44,20,'#2f2f33','#5c3a1a','ferrolho','luger'],
+  espada:['espada',58,16,'#d6d3d1','#7c4a1e','guarda','melee'],
+  mauser71:['rifle',88,18,'#65472b','#71451f','cano longo','rifle'],
+  mauser7184:['rifle',90,18,'#65472b','#8b5a2b','tubo carregador','rifle'],
+  gewehr88:['rifle',92,19,'#46443c','#7c4a25','cano encamisado','rifle'],
+  c96:['pistola',52,20,'#343638','#70451f','coronha','pistol'],
+  mosin:['rifle',92,18,'#6b4a26','#8b5a2b','ferrolho','rifle'],
+  gewehr98:['rifle',94,18,'#4b4539','#7b4d2a','alça de mira','rifle'],
+  m97:['escopeta',78,20,'#4b3a22','#8b5a2b','bomba','shotgun'],
+  p38:['pistola',50,20,'#35383a','#65452c','ferrolho','pistol'],
+  lewis:['metralhadora',82,24,'#33333a','#4a3520','tambor superior','lmg'],
+  waltherpp:['pistola',44,18,'#393b3d','#553b29','compacta','pistol'],
+  waltherppk:['pistola',42,17,'#414244','#46372a','compacta','pistol'],
+  thompson:['submetralhadora',72,24,'#2f2f33','#8b5a2b','tambor','smg'],
+  tt33:['pistola',48,19,'#303236','#64472d','carregador','pistol'],
+  sauer38h:['pistola',46,18,'#383a3b','#54402e','compacta','pistol'],
+  mp40:['submetralhadora',70,22,'#26262a','#3f3f46','carregador','smg'],
+  kar98k:['rifle',92,18,'#4b4539','#71451f','coronha curta','rifle'],
+  mauserhsc:['pistola',48,19,'#383a3b','#614630','corrediça curva','pistol'],
+  garand:['rifle',94,20,'#5a4530','#8b5a2b','carregador','rifle'],
+  dp28:['metralhadora',86,25,'#36383a','#6a4b2e','disco superior','lmg'],
+  volkspistole45:['pistola',50,20,'#303236','#49382b','corpo reforçado','pistol'],
+  pps43:['submetralhadora',70,22,'#303236','#514333','coronha dobrável','smg'],
+  stg44:['rifle de assalto',84,24,'#2b2b30','#8b5a2b','carregador curvo','rifle'],
+  red9:['pistola lendária',52,22,'#e0bb52','#6b4a10','coronha','pistol'],
+  ppsh41:['submetralhadora lendária',78,26,'#e8c86a','#8a6a1e','tambor','smg']
 };
 const GEARART={
   cap:{color:'#6b6f57',color2:'#7f846a',shape:'helmet'},
@@ -1080,33 +1110,62 @@ function gearHTML(item){
   return `<div class="gear ${item.slot} ${item.legend?'legend':''}"><svg class="gear-art" viewBox="0 0 64 64" role="img" aria-label="${esc(item.name)}">${draw}</svg></div>`;
 }
 function gunHTML(item,compact=false){
-  const g=GUNART[item&&item.id]||['pistola',32,12,'#3f3f46','#7c4a1e','carregador'];
-  const [label,w,h,barrel,body]=g,id=item&&item.id,legend=item&&item.legend;
+  const g=GUNART[item&&item.id]||['pistola',32,12,'#3f3f46','#7c4a1e','carregador','pistol'];
+  const [label,w,h,barrel,body,,family]=g,id=item&&item.id,legend=item&&item.legend;
   const stroke=legend?'#513a12':'#191a19',steel=legend?'#e7c96a':barrel,wood=legend?'#9a7425':body;
   const displayW=compact?Math.min(76,Math.max(54,Math.round(w*.92))):Math.max(68,w);
   const displayH=compact?30:Math.max(30,h+6);
   let art;
-  if(id==='espada'){
+  if(family==='melee'){
     art=`<path d="M16 21 96 5l8 3-66 26-18-4z" fill="#d6d3d1" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/><path d="m38 27 12 12-6 4-14-12z" fill="${wood}" stroke="${stroke}" stroke-width="3"/><path d="m30 30 9-9 5 4-9 10z" fill="#a88a55" stroke="${stroke}" stroke-width="2"/><path d="m87 9 12-3-5 8z" fill="#fff4cc"/>`;
-  }else if(['webley','luger','red9'].includes(id)){
+  }else if(family==='revolver'||family==='luger'){
     const cylinder=id==='webley'?`<circle cx="55" cy="25" r="8" fill="${steel}" stroke="${stroke}" stroke-width="3"/><circle cx="55" cy="25" r="2" fill="#222"/>`:'';
     const toggle=id==='luger'?`<path d="M43 10 55 3l8 3-8 9" fill="${steel}" stroke="${stroke}" stroke-width="3"/>`:'';
     const stock=id==='red9'?`<path d="M48 30h34l18 7v5H58l-13-5z" fill="${wood}" stroke="${stroke}" stroke-width="3"/>`:'';
     art=`<path d="M23 12h70l11 5v8H68l-9 6H42l-2 12H27l6-17H23z" fill="${steel}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/><path d="M34 14h54v3H34z" fill="#ffffff66"/>${toggle}${cylinder}<path d="M46 28h17l-5 17H42z" fill="${wood}" stroke="${stroke}" stroke-width="3"/>${stock}<path d="M63 27q9 7 0 11" fill="none" stroke="#171817" stroke-width="3"/><path d="M24 13v9m78-4h10" stroke="${stroke}" stroke-width="3"/>`;
+  }else if(family==='pistol'){
+    const c96=id==='c96',small=['waltherpp','waltherppk','sauer38h'].includes(id),blocky=['mauserhsc','volkspistole45'].includes(id);
+    const stock=c96||id==='red9'?`<path d="M49 30h35l24 7v7H60l-15-6z" fill="${wood}" stroke="${stroke}" stroke-width="3"/>`:'';
+    const slide=c96
+      ?`<path d="M13 13h78l12 5v8H62l-8 6H31l-4 12H16l6-19H13z" fill="${steel}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`
+      :blocky
+        ?`<path d="M20 13h74l12 7v9H61l-7 5H39l-3 9H23l3-18H20z" fill="${steel}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`
+        :`<path d="M22 ${small?16:12}h70l13 6v7H62l-8 5H38l-3 12H23l4-19H22z" fill="${steel}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`;
+    const grip=c96
+      ?`<path d="M43 29h18l-6 17H39z" fill="${wood}" stroke="${stroke}" stroke-width="3"/>`
+      :`<path d="M48 28h17l-5 18H43z" fill="${wood}" stroke="${stroke}" stroke-width="3"/>`;
+    art=`${stock}${slide}<path d="M30 15h52v3H30z" fill="#ffffff55"/>${grip}<path d="M64 28q8 6 0 10" fill="none" stroke="${stroke}" stroke-width="3"/><path d="M22 14v8m79 0h8" stroke="${stroke}" stroke-width="3"/>`;
+  }else if(family==='rifle'){
+    const old=['mauser71','mauser7184','gewehr88'].includes(id),short=id==='kar98k';
+    const stock=`<path d="M5 18 25 14l18 4h13v10H42l-8 8H23l3-9-14 3-7-5z" fill="${wood}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`;
+    const barrel=`<path d="M48 13h${short?52:61}l9 3v4H61l-7 7H45z" fill="${steel}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`;
+    const longTube=old?`<path d="M44 26h45" stroke="${wood}" stroke-width="3"/>`:'';
+    const curvedMag=id==='stg44'?`<path d="M65 26h11l-2 17h-7z" fill="${steel}" stroke="${stroke}" stroke-width="3"/>`:'';
+    art=`${stock}${barrel}<path d="M54 15h47v2H54z" fill="#ffffff55"/>${longTube}${curvedMag}<path d="M36 19v-5m7 4v-7m34 3v-6m17 6v-5" stroke="${stroke}" stroke-width="2"/><path d="M36 28q8 6 0 12" fill="none" stroke="${stroke}" stroke-width="3"/><path d="M13 20v8m96-12h8" stroke="${stroke}" stroke-width="3"/><circle cx="70" cy="27" r="2" fill="#d4c398"/>`;
+  }else if(family==='lmg'){
+    const pan=id==='dp28'||id==='lewis';
+    const drum=pan
+      ?`<circle cx="63" cy="12" r="${id==='dp28'?10:9}" fill="${steel}" stroke="${stroke}" stroke-width="3"/><circle cx="63" cy="12" r="3" fill="#242522"/>`
+      :`<circle cx="62" cy="31" r="9" fill="${steel}" stroke="${stroke}" stroke-width="3"/><circle cx="62" cy="31" r="3" fill="#292a28"/>`;
+    const bipod=id==='dp28'?`<path d="m82 29 10 17m-3-17-1 17" stroke="${steel}" stroke-width="3"/>`:'';
+    art=`<path d="M9 21 27 17h27v13H42l-7 8H23l2-8-12 3-6-5z" fill="${wood}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/><path d="M42 17h63l9 3v5H60l-7 6H42z" fill="${steel}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>${drum}${bipod}<path d="M51 19h48v2H51z" fill="#ffffff55"/><path d="M34 23v-6m76 4h8" stroke="${stroke}" stroke-width="3"/>`;
+  }else if(family==='shotgun'){
+    art=`<path d="M8 17 26 14l18 4h54v8H44L30 35l-20-5z" fill="${wood}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/><path d="M44 14h62l9 3v4H57l-7 7H43z" fill="${steel}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/><path d="M52 16h48v2H52z" fill="#ffffff55"/><path d="M40 26q9 7 0 14" fill="none" stroke="${stroke}" stroke-width="3"/><path d="M20 18v10m86-10h8" stroke="${stroke}" stroke-width="3"/>`;
   }else{
-    const drum=['lewis','thompson','ppsh41'].includes(id);
-    const magazine=drum
-      ?`<circle cx="${id==='lewis'?'66':'63'}" cy="34" r="${id==='lewis'?'10':'9'}" fill="${steel}" stroke="${stroke}" stroke-width="3"/><circle cx="${id==='lewis'?'66':'63'}" cy="34" r="3" fill="#292a28"/>`
-      :`<path d="M${id==='m97'?'58':'62'} 25h${id==='m97'?'12':'10'}l-2 14h-7z" fill="${steel}" stroke="${stroke}" stroke-width="3"/>`;
-    const bodyShape=id==='m97'
-      ?`<path d="M9 14 27 12l18 3h54v8H43L30 30l-20-4z" fill="${wood}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`
+    const drum=id==='thompson'||id==='ppsh41';
+    const stock=id==='pps43'
+      ?`<path d="M8 15 27 13l17 3h16v11H45l-6 9H29l2-9-15 4-8-5z" fill="${wood}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`
       :`<path d="M8 15 25 12l17 3h17v11H45l-6 9H29l2-9-15 4-8-5z" fill="${wood}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`;
-    art=`${bodyShape}<path d="M43 13h63l9 3v5H61l-7 7H42z" fill="${steel}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/><path d="M51 15h47v2H51z" fill="#ffffff55"/>${magazine}<path d="M38 27q10 8 0 14" fill="none" stroke="${stroke}" stroke-width="3"/><path d="M18 17v9m20-8v4m70-4h7" stroke="${stroke}" stroke-width="3"/><circle cx="74" cy="13" r="2" fill="#e2d5a5"/>`;
+    const magazine=drum
+      ?`<circle cx="64" cy="34" r="9" fill="${steel}" stroke="${stroke}" stroke-width="3"/><circle cx="64" cy="34" r="3" fill="#292a28"/>`
+      :`<path d="M62 25h10l-2 ${id==='stg44'?17:14}h-7z" fill="${steel}" stroke="${stroke}" stroke-width="3"/>`;
+    art=`${stock}<path d="M43 13h63l9 3v5H61l-7 7H42z" fill="${steel}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/><path d="M51 15h47v2H51z" fill="#ffffff55"/>${magazine}<path d="M38 27q10 8 0 14" fill="none" stroke="${stroke}" stroke-width="3"/><path d="M18 17v9m20-8v4m70-4h7" stroke="${stroke}" stroke-width="3"/><circle cx="74" cy="13" r="2" fill="#e2d5a5"/>`;
   }
   return `<svg class="gdraw weapon-art ${legend?'legend':''}" style="width:${displayW}px;height:${displayH}px" viewBox="0 0 120 48" role="img" aria-label="${esc(item?item.name:label)}"><title>${esc(item?item.name:label)}</title>${art}</svg>`;
 }
 function spriteHTML(side,o,weaponId){
   const coat=o.coat||'#292722',coat2=o.coat2||coat,coatD=o.coatD||'#292722';
+  const webbing=o.webbing||o.strap||'#56462e',pouch=o.pouch||'#453729',gaiters=o.gaiters||o.pants||'#39372d';
   const hat=o.hat==='brodie'
     ?`<path d="M68 43q3-28 51-32 48 4 52 32l18 7-4 8H55l-5-8z" fill="${o.helmet}" stroke="#171613" stroke-width="6"/><path d="M77 36q5-18 42-19 37 2 43 20" fill="none" stroke="${o.helmet2||'#777'}" stroke-width="5"/>`
     :o.hat==='steel'
@@ -1127,11 +1186,18 @@ function spriteHTML(side,o,weaponId){
     <svg class="soldier-art" viewBox="0 0 240 260" role="img" aria-label="${esc(o.name)}">
       <ellipse cx="123" cy="250" rx="61" ry="8" fill="#050706" opacity=".55"/>
       <path d="M99 174h25v55l-5 17h-25l-2-9 10-10zm28 0h25l-2 53 10 10-3 9h-27l-5-17z" fill="${o.pants||'#39372d'}" stroke="#171613" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M101 212h18l-3 22H98zm34 0h18l5 22h-19z" fill="${gaiters}" stroke="#292820" stroke-width="3"/>
+      <path d="M101 218h17m-18 6h16m19-6h17m-16 6h17" stroke="#c7b99b" stroke-width="2" opacity=".72"/>
       <path d="M92 235h31v13H83l1-7zm36 0h29l12 9v4h-42z" fill="${o.boots||'#24231f'}" stroke="#171613" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M162 113q13 2 17 15v31h-14l-7-11z" fill="${pouch}" stroke="#171613" stroke-width="4"/>
       <path d="M85 101q12-15 40-15t40 15l17 62-15 19H93l-14-19z" fill="${coatD}" stroke="#171613" stroke-width="7" stroke-linejoin="round"/>
       <path d="M91 102q14-10 34-10t34 10l12 56-12 13H95l-12-13z" fill="${coat}" stroke="${coat2}" stroke-width="4" stroke-linejoin="round"/>
       <path d="M111 96 125 116l14-20-4 69h-20z" fill="${coatD}" stroke="#171613" stroke-width="3"/>
       <path d="M116 101h18m-18 17h18m-18 17h18m-18 17h18" stroke="#d8c8a0" stroke-width="3" opacity=".8"/>
+      <path d="m99 108 15 52m39-52-15 52M97 118l58 39" stroke="${webbing}" stroke-width="7" fill="none"/>
+      <path d="m99 108 15 52m39-52-15 52M97 118l58 39" stroke="#e0d1a8" stroke-width="1.5" stroke-dasharray="3 5" fill="none"/>
+      <path d="M101 137h15v19h-15zm34 0h15v19h-15z" fill="${pouch}" stroke="#211f18" stroke-width="3"/>
+      <path d="M103 141h11v4h-11zm34 0h11v4h-11zM108 150v4m34-4v4" stroke="#bcae8c" stroke-width="2"/>
       <path d="M89 164h72v13H89z" fill="#332b20" stroke="#171613" stroke-width="4"/><path d="M119 164h13v13h-13z" fill="${o.buckle||'#c8a94a'}" stroke="#302618" stroke-width="3"/>
       <path d="M92 147h13v19H92zm55 0h13v19h-13z" fill="#4a3e2d" stroke="#171613" stroke-width="3"/><path d="M95 151h7m48 0h7" stroke="#b7a883" stroke-width="2"/>
       ${strap}
@@ -1179,7 +1245,12 @@ const SHOT_PROFILES={
   webley:[1700,132,.18,.08,.34],luger:[2200,165,.14,.06,.32],red9:[1850,148,.2,.1,.38],
   mosin:[1050,74,.32,.16,.48],garand:[1200,86,.28,.14,.44],stg44:[1350,98,.22,.1,.4],
   m97:[850,62,.36,.18,.5],lewis:[1150,82,.28,.12,.44],thompson:[1450,112,.18,.08,.38],
-  mp40:[1300,94,.2,.09,.36],ppsh41:[1550,118,.2,.1,.4],espada:[650,260,.18,.04,.2]
+  mp40:[1300,94,.2,.09,.36],ppsh41:[1550,118,.2,.1,.4],espada:[650,260,.18,.04,.2],
+  mauser71:[920,68,.34,.18,.43],mauser7184:[980,72,.32,.17,.44],gewehr88:[1080,78,.3,.16,.45],
+  c96:[2050,154,.16,.07,.34],gewehr98:[1010,70,.35,.17,.47],p38:[1880,142,.17,.08,.34],
+  waltherpp:[1980,150,.15,.07,.3],tt33:[2120,158,.14,.06,.35],kar98k:[990,72,.34,.16,.46],
+  waltherppk:[2010,152,.14,.065,.31],sauer38h:[1930,146,.16,.075,.33],mauserhsc:[1830,138,.18,.08,.34],
+  volkspistole45:[2070,156,.15,.06,.36],dp28:[1180,84,.3,.13,.47],pps43:[1520,110,.19,.09,.39]
 };
 // Camadas de ruído, impacto grave e eco variam conforme a arma equipada.
 function shot(type,weaponId='webley'){

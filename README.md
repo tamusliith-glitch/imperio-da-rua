@@ -24,11 +24,11 @@ Valem **ouro e honra**, nunca XP. Ganhar dá ouro e honra; perder tira honra e d
 - Vencer quem tem **mais** honra que você rende honra extra.
 - Perder para quem tem **menos** honra custa honra extra.
 
-Todo duelo **começa com a vida cheia**, e a luta é animada: os personagens sacam a arma, o braço sobe para mirar, sai o clarão no cano e o projétil cruza a tela. São 2 segundos entre cada ataque, com crítico em dourado e esquiva. O som do tiro é gerado pelo próprio navegador, com um botão 🔇 no topo para desligar.
+Todo duelo **começa com a vida cheia**, e a luta é animada: os personagens sacam a arma, o braço sobe para mirar, sai o clarão no cano e o projétil cruza a tela. São 2 segundos entre cada ataque, com crítico em dourado e esquiva. Cada arma de fogo tem seu próprio perfil de tiro, sintetizado pelo navegador; a espada usa um efeito de golpe. O botão 🔇 no topo desliga o som.
 
 ### Loja
 
-Mostra **6 equipamentos sorteados** entre todos os tipos, sempre de nível que você já alcança. O botão *Sortear novamente* troca o estoque na hora. Comprar manda o item direto para o inventário.
+Mostra **6 itens por vez: 2 armas e 4 equipamentos variados**, sempre de nível que você já alcança. As armas aparecem com ilustrações vetoriais próprias. O botão *Sortear novamente* troca o estoque na hora. Comprar manda o item direto para o inventário.
 
 ### Interface
 
@@ -42,7 +42,7 @@ Três listas lado a lado — **level, ouro e honra** — com oito rivais da cida
 
 | Categoria | Exemplos |
 |---|---|
-| Armas (10 + 2 lendárias) | Revólver Webley, Luger P08, Mosin-Nagant, MP40, M1 Garand, StG 44 |
+| Armas (25 + 2 lendárias) | Mauser M/71, Gewehr 98, Luger P08, Mauser C96, Walther P38/PPK, TT-33, Mosin-Nagant, DP-28, PPS-43, MP40, M1 Garand, StG 44 |
 | Capacetes | Brodie (1ª Guerra), Capacete de Aço M1, Capacete de Comando (lendário) |
 | Coletes | Algodão, Couro, Aço, à Prova de Balas, Balístico de Elite (lendário) |
 | Máscaras de gás | MK-1, M2A2, Máscara de Caveira |
@@ -50,7 +50,7 @@ Três listas lado a lado — **level, ouro e honra** — com oito rivais da cida
 | Coturnos | Amarração, Trincheira, Paraquedista, Assaltos (lendário) |
 | Acessórios | Soco-inglês, Relógio de ouro, Charuto, Anel do Padrinho |
 
-**As duas lendárias:** Red 9 de Trincheira (1ª Guerra, nível 40) e PPSh-41 Dourada (2ª Guerra, nível 70).
+**As duas lendárias:** Red 9 de Trincheira (1ª Guerra, nível 40) e PPSh-41 Dourada (2ª Guerra, nível 70). As fardas ganharam correame, cartucheiras, perneiras e silhuetas inspiradas nas referências das duas guerras.
 
 Cada peça **cresce junto com o personagem**: quanto mais alto o seu nível acima do nível exigido, melhores ficam os status. As lendárias escalam mais rápido.
 
