@@ -550,7 +550,10 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .skill-attribute{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#efe6cc;border:1px solid #c9b28a;border-radius:6px;padding:8px}
 .skill-attribute small{display:block;color:#57534e;font-size:11px;line-height:1.25;margin-top:3px}
 .skill-attribute .btn{flex:none;padding:6px 10px}
+.pxsprite.player-custom .pxarm{top:137px}
+.appearance-preview .psp .pxwrap{transform:translateX(-50%) scale(.74)}
 @media(max-width:760px){.skill-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.appearance-preview .psp .pxwrap{transform:translateX(-50%) scale(.62)}}
 </style>
 </head>
 <body>
@@ -559,16 +562,21 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 // ================= DADOS =================
 const SAVE='imperio-da-rua-v3', MAX_LEVEL=1000, PTS_LEVEL=3, MAX_ENERGY=200, MAX_SLOTS=25, BASE_INVENTORY_SLOTS=10, INVENTORY_SLOT_COST=5000, SHOP_VERSION=2;
 const APPEARANCE_EDIT_COST=5000;
-const APPEARANCE_DEFAULTS={gender:'masculino',skin:'#d9a878',hair:'curto',hairColor:'#30231c',clothes:'oliva',headwear:'capacete',accessory:'nenhum'};
+const APPEARANCE_DEFAULTS={gender:'masculino',skin:'#d9a878',hair:'curto',hairColor:'#30231c',clothes:'oliva',headwear:'brodie',accessory:'nenhum'};
 const SKIN_TONES=[['#f5d7bd','Clara'],['#e9b995','Bege'],['#d9a878','Média'],['#bd815b','Morena'],['#966142','Marrom'],['#69432f','Escura']];
 const HAIR_COLORS=[['#171615','Preto'],['#30231c','Castanho escuro'],['#70472f','Castanho'],['#c6a15b','Loiro'],['#a14432','Ruivo'],['#a5a29b','Grisalho']];
 const CLOTHING_STYLES=[
   {id:'oliva',name:'Farda verde-oliva',coat:'#65734b',coat2:'#7b885b',coatD:'#434d35',pants:'#4d583d'},
   {id:'caqui',name:'Farda cáqui',coat:'#897b56',coat2:'#a08f63',coatD:'#5c513b',pants:'#8b7b57'},
   {id:'escura',name:'Farda escura',coat:'#49463b',coat2:'#625e4e',coatD:'#302f29',pants:'#38372f'},
-  {id:'azul',name:'Uniforme azul',coat:'#40546a',coat2:'#5a7088',coatD:'#293b4e',pants:'#35475a'}
+  {id:'azul',name:'Uniforme azul',coat:'#40546a',coat2:'#5a7088',coatD:'#293b4e',pants:'#35475a'},
+  {id:'deserto',name:'Farda areia',coat:'#a48b61',coat2:'#c1a77a',coatD:'#746347',pants:'#897650'},
+  {id:'cinza',name:'Farda cinza de campanha',coat:'#62645b',coat2:'#808176',coatD:'#41433d',pants:'#51534d'},
+  {id:'inverno',name:'Farda de inverno',coat:'#d0cbbb',coat2:'#e5dfd1',coatD:'#969285',pants:'#aaa594'},
+  {id:'marrom',name:'Farda marrom',coat:'#71513d',coat2:'#90684e',coatD:'#4d382d',pants:'#604735'}
 ];
-const ACCESSORY_STYLES=[['nenhum','Sem acessório'],['oculos','Óculos'],['lenco','Lenço'],['medalhas','Medalhas']];
+const HEADWEAR_STYLES=[['brodie','Capacete de aba larga'],['steel','Capacete de aço'],['m1','Capacete M1'],['softcap','Quepe de campanha'],['none','Sem capacete']];
+const ACCESSORY_STYLES=[['nenhum','Sem acessório'],['oculos','Óculos'],['lenco','Lenço'],['medalhas','Medalhas'],['granadas','Granadas no cinto'],['radio','Rádio de campo'],['mochila','Mochila de campanha'],['drone','Mini drone decorativo']];
 const COUNTRY_NAMES=new Intl.DisplayNames(['pt-BR'],{type:'region'});
 const COUNTRIES=[];
 for(let a=65;a<=90;a++)for(let b=65;b<=90;b++){
@@ -968,7 +976,7 @@ function appearanceFields(appearance,handler){
     ${select('hair','Cabelo',[['curto','Curto'],['longo','Longo'],['coque','Coque'],['careca','Sem cabelo']])}
     ${select('hairColor','Cor do cabelo',HAIR_COLORS.map(([value,label])=>[value,label]))}
     ${select('clothes','Roupa',CLOTHING_STYLES.map(style=>[style.id,style.name]))}
-    ${select('headwear','Cobertura da cabeça',[['capacete','Capacete da farda'],['sem','Sem capacete']])}
+    ${select('headwear','Capacete',HEADWEAR_STYLES)}
     ${select('accessory','Acessórios',ACCESSORY_STYLES)}
   </div>`;
 }
@@ -1175,7 +1183,7 @@ function viewAppearance(){
   const canPay=game.cash>=APPEARANCE_EDIT_COST;
   return `<div class="card">
     <h2 style="margin-top:0">Personalizar personagem</h2>
-    <p class="dim" style="font-size:13px;margin:0 0 14px">Escolha gênero, tom de pele, cabelo, roupa e acessórios. Salvar alterações custa ${fmt(APPEARANCE_EDIT_COST)} ouros.</p>
+    <p class="dim" style="font-size:13px;margin:0 0 14px">Escolha gênero, tom de pele, cabelo, capacete, farda e acessórios visuais. Salvar alterações custa ${fmt(APPEARANCE_EDIT_COST)} ouros.</p>
     <div class="creator-grid">
       <div>${appearanceFields(draft,'A.draftAppearance')}
         <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
@@ -1358,7 +1366,81 @@ function gunHTML(item,compact=false){
   }
   return `<svg class="gdraw weapon-art ${legend?'legend':''}" style="width:${displayW}px;height:${displayH}px" viewBox="0 0 120 48" role="img" aria-label="${esc(item?item.name:label)}"><title>${esc(item?item.name:label)}</title>${art}</svg>`;
 }
+function playerSpriteArt(side,o,weaponId){
+  const id=`soldier-${side}`,headwear=o.headwear||'brodie';
+  const cap=headwear==='none'?'':headwear==='softcap'
+    ?`<path d="M66 61q8-46 57-46 50 0 57 46l-17 8H78z" fill="url(#${id}-helmet)" stroke="#292a21" stroke-width="5"/><path d="M68 61q55-12 110 0" fill="none" stroke="#c3b997" stroke-width="4"/><path d="M107 20h27l-5 15h-18z" fill="#9c9b82" stroke="#393a30" stroke-width="3"/>`
+    :headwear==='m1'
+      ?`<path d="M67 58q5-47 57-48 54 1 58 48l19 8-8 9H49l-8-9z" fill="url(#${id}-helmet)" stroke="#292a21" stroke-width="5"/><path d="M79 56q43-30 87 0" fill="none" stroke="#c2bea0" stroke-width="3"/>`
+      :headwear==='steel'
+        ?`<path d="M73 61q3-51 51-52 49 1 52 52l17 8-8 8H55l-8-8z" fill="url(#${id}-helmet)" stroke="#292a21" stroke-width="5"/><path d="M82 58q8-37 42-38 35 1 43 38" fill="none" stroke="#c2bea0" stroke-width="4"/>`
+        :`<path d="M50 68q6-14 15-17 8-49 59-49 53 0 61 49 11 3 16 17l-13 8H63z" fill="url(#${id}-helmet)" stroke="#292a21" stroke-width="5" stroke-linejoin="round"/><path d="M59 68q65-12 132 0" fill="none" stroke="#d0c8aa" stroke-width="4"/><path d="M72 54q8-41 52-41 46 0 54 41" fill="none" stroke="#95957b" stroke-width="3" opacity=".8"/>`;
+  const hairBack=o.hairStyle==='careca'?'':o.gender==='feminino'
+    ?`<path d="M70 87q-5-51 48-57 55 3 56 56l-7 58-19 10-5-61H94l-8 62-18-11z" fill="${o.hairColor}" stroke="#292019" stroke-width="5"/><path d="M76 104q-24 28-6 55 13 4 22-18m77-37q23 28 5 54-13 5-22-17" fill="none" stroke="${o.hairColor}" stroke-width="11" stroke-linecap="round"/>`
+    :`<path d="M73 87q-2-53 47-57 49 1 53 57l-14 19-9-30H95l-9 30z" fill="${o.hairColor}" stroke="#292019" stroke-width="5"/>`;
+  const fringe=o.hairStyle==='careca'?'':o.hairStyle==='longo'
+    ?`<path d="M82 78q10-47 43-48 37 2 47 49-18-7-31-23-20 23-59 22z" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/>`
+    :o.hairStyle==='coque'
+      ?`<path d="M82 80q8-49 43-50 37 1 47 50-25-3-45-21-19 18-45 21z" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/><circle cx="126" cy="33" r="13" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/>`
+      :`<path d="M82 79q8-48 43-49 37 1 47 49-21-3-37-22-18 17-53 22z" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/>`;
+  const drone=o.accessory==='drone'
+    ?`<g transform="translate(48 126)" stroke="#343a30" stroke-width="3"><path d="m-20-10 15 9m26-9L6-1m-31 13 15-8m26 8L6 4" fill="none" stroke-width="5"/><path d="M-8-5h17l5 8-7 8H-5l-7-8z" fill="#68725d"/><circle cx="-22" cy="-12" r="5" fill="#b5ac8b"/><circle cx="23" cy="-12" r="5" fill="#b5ac8b"/><circle cx="-22" cy="14" r="5" fill="#b5ac8b"/><circle cx="23" cy="14" r="5" fill="#b5ac8b"/><circle cx="1" cy="2" r="2" fill="#e1c66c"/></g>`:'';
+  const backpack=['mochila','drone'].includes(o.accessory)
+    ?`<path d="M54 128q-12 3-13 18v34q2 13 18 12l12-10-2-44q-3-12-15-10z" fill="#4a513e" stroke="#252820" stroke-width="4"/><path d="M46 150h23m-23 18h23" stroke="#9d916d" stroke-width="3"/><path d="M50 139q9-7 17 0" fill="none" stroke="#c0ae76" stroke-width="3"/>`:'';
+  const grenades=o.accessory==='granadas'
+    ?`<g stroke="#292a22" stroke-width="2"><path d="M82 161q-4 4-2 17l9 5 9-5q2-13-2-17z" fill="#68734d"/><path d="M85 158h8v5h-8z" fill="#bb9d5d"/><path d="M104 162q-4 4-2 17l9 5 9-5q2-13-2-17z" fill="#68734d"/><path d="M107 159h8v5h-8z" fill="#bb9d5d"/></g>`:'';
+  const radio=o.accessory==='radio'
+    ?`<g><rect x="151" y="130" width="22" height="37" rx="5" fill="#41483c" stroke="#24271f" stroke-width="3"/><path d="M161 131 166 112" stroke="#373a31" stroke-width="3"/><circle cx="162" cy="142" r="3" fill="#d2bd73"/><path d="M157 151h10m-10 5h10" stroke="#a9a58b" stroke-width="2"/></g>`:'';
+  const medals=o.accessory==='medalhas'
+    ?`<path d="m112 129 8 6-4 15-6-7zm22 6 8-6 2 14-7 7z" fill="#a94337" stroke="#dfc36e" stroke-width="2"/>`:'';
+  const glasses=o.accessory==='oculos'
+    ?`<path d="M83 96h33m8 0h34m-39 0-3 10m8-10 3 10" fill="none" stroke="#29251f" stroke-width="4"/>`:'';
+  const scarf=o.accessory==='lenco'
+    ?`<path d="m104 129 22 12 22-12 7 11-29 17-29-17z" fill="#8f3028" stroke="#33231d" stroke-width="3"/>`:'';
+  const torso=o.gender==='feminino'
+    ?'M82 132q9-17 44-18 35 0 42 18l11 43-16 26H77l-13-26z'
+    :'M73 131q-17 3-20 25l-5 32q0 13 14 15l18-11 14-39zm90 0q18 2 22 23l7 34q-1 13-15 15l-18-11-13-39z';
+  const helmetStraps=headwear==='none'||headwear==='softcap'?''
+    :`<path d="M75 62q0 54 14 81m76-81q0 54-14 81" fill="none" stroke="#a28d5a" stroke-width="7"/><path d="M76 99h10m73 0h10m-63 45q20 13 40 0" fill="none" stroke="#d0ba7a" stroke-width="3"/>`;
+  const expression=o.gender==='feminino'
+    ?`<path d="m88 99 23-7 14 4m15 3 23-7 12 4" fill="none" stroke="#37251e" stroke-width="7" stroke-linecap="round"/><ellipse cx="104" cy="115" rx="7" ry="12" fill="#31251f"/><ellipse cx="151" cy="115" rx="7" ry="12" fill="#31251f"/><path d="M108 143q18-13 38 0" fill="none" stroke="#86513e" stroke-width="5" stroke-linecap="round"/>`
+    :`<path d="m88 99 27-6m17 6 27-6" fill="none" stroke="#30231e" stroke-width="7" stroke-linecap="round"/><ellipse cx="105" cy="116" rx="7" ry="12" fill="#30241e"/><ellipse cx="151" cy="116" rx="7" ry="12" fill="#30241e"/><path d="M106 143q20-14 41 0" fill="none" stroke="#754838" stroke-width="5" stroke-linecap="round"/>`;
+  const weapon=itemById(weaponId||'webley')||itemById('webley');
+  return `<div class="pxwrap"><div class="pxsprite ${side} player-custom" id="sp-${side}" style="--sleeve:${o.coat};--sleeve-hi:${o.coat2};--sleeve-dark:${o.coatD}">
+    <svg class="soldier-art" viewBox="0 0 240 260" role="img" aria-label="${esc(o.name)}">
+      <defs>
+        <linearGradient id="${id}-skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${o.skin}"/><stop offset=".65" stop-color="${o.skin}"/><stop offset="1" stop-color="${o.skinD}"/></linearGradient>
+        <linearGradient id="${id}-cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${o.coat2}"/><stop offset=".55" stop-color="${o.coat}"/><stop offset="1" stop-color="${o.coatD}"/></linearGradient>
+        <linearGradient id="${id}-helmet" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#899078"/><stop offset=".36" stop-color="#566047"/><stop offset=".75" stop-color="${o.helmet}"/><stop offset="1" stop-color="#292d25"/></linearGradient>
+        <linearGradient id="${id}-leather" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b29a66"/><stop offset=".5" stop-color="#786440"/><stop offset="1" stop-color="#40382a"/></linearGradient>
+      </defs>
+      <ellipse cx="121" cy="251" rx="54" ry="6" fill="#10120f" opacity=".4"/>
+      <path d="M94 181h26v48l-8 13H91l-4-10 9-12zm27 0h26l7 42 10 10-5 10h-23l-9-13z" fill="${o.pants}" stroke="#302e27" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M88 235h29l8 13H79q-4-7 9-13zm57 0h26q13 5 13 13h-42z" fill="#322d27" stroke="#211f1a" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M88 226h31l-2 11H88zm54 0h29l5 11h-31z" fill="#b5a98b" stroke="#655d4d" stroke-width="4"/>
+      ${backpack}${drone}
+      <path d="M73 131q-17 3-20 25l-5 32q0 13 14 15l18-11 14-39zm90 0q18 2 22 23l7 34q-1 13-15 15l-18-11-13-39z" fill="url(#${id}-cloth)" stroke="#34352a" stroke-width="5" stroke-linejoin="round"/>
+      <path d="${torso}" fill="${o.coatD}" stroke="#34352a" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M87 130q11-12 39-12 30 0 40 12l8 43-11 20H80l-11-20z" fill="url(#${id}-cloth)" stroke="${o.coat2}" stroke-width="3"/>
+      <path d="m105 121 21 24 20-24-9 52h-25z" fill="${o.coatD}" stroke="#4b4d3e" stroke-width="3"/>
+      <path d="M83 132 107 188m51-56-20 56M73 145l92 47" stroke="url(#${id}-leather)" stroke-width="9" fill="none"/>
+      <path d="M85 137 108 188m50-51-20 51M76 149l89 45" stroke="#d1bd86" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
+      <path d="M79 167h23v27H79zm58 0h24v27h-24z" fill="#4f503e" stroke="#292b23" stroke-width="4"/>
+      <path d="M82 172h17v4H82zm58 0h18v4h-18z" fill="none" stroke="#b3a477" stroke-width="3"/>
+      <path d="M82 191h83v14H82z" fill="#3c372c" stroke="#29251e" stroke-width="4"/><path d="M117 189h18v19h-18z" fill="url(#${id}-leather)" stroke="#211f1a" stroke-width="3"/>
+      ${grenades}${radio}${medals}
+      ${hairBack}
+      <path d="M${o.gender==='feminino'?'78 54q48-34 96 0l11 57q-2 41-59 48-57-7-59-48z':'82 55q44-35 88 0l8 53q-2 47-52 49-50-2-52-49z'}" fill="url(#${id}-skin)" stroke="#443027" stroke-width="5" stroke-linejoin="round"/>
+      ${expression}${glasses}${fringe}${scarf}
+      ${cap}${helmetStraps}
+      <path d="M102 156h38v10q-18 13-38 0z" fill="${o.coatD}" stroke="#303128" stroke-width="3"/>
+      <path d="m102 163 24 10 24-10 5 12-29 15-29-15z" fill="url(#${id}-leather)" stroke="#40382a" stroke-width="3"/>
+    </svg>
+    <div class="pxarm" id="arm-${side}"><span class="arm-sleeve"></span><span class="glove"></span><div class="weapon-hand">${gunHTML(weapon,true)}</div><div class="pxflash" id="fl-${side}"></div><div class="pxmuzzle" id="mz-${side}"></div></div>
+  </div></div>`;
+}
 function spriteHTML(side,o,weaponId){
+  if(o.playerStyle)return playerSpriteArt(side,o,weaponId);
   const coat=o.coat||'#292722',coat2=o.coat2||coat,coatD=o.coatD||'#292722';
   const webbing=o.webbing||o.strap||'#56462e',pouch=o.pouch||'#453729',gaiters=o.gaiters||o.pants||'#39372d';
   const hat=o.hat==='none'?'':o.hat==='brodie'
@@ -1434,9 +1516,10 @@ function makePlayerOutfit(appearance,level,weaponId){
   const clothes=CLOTHING_STYLES.find(style=>style.id===look.clothes)||CLOTHING_STYLES[0];
   const skin=SKIN_TONES.find(([value])=>value===look.skin)?.[0]||SKIN_TONES[2][0];
   const hairColor=HAIR_COLORS.find(([value])=>value===look.hairColor)?.[0]||HAIR_COLORS[0][0];
+  const headwear=HEADWEAR_STYLES.some(([value])=>value===look.headwear)?look.headwear:look.headwear==='sem'?'none':'brodie';
   const darken=color=>'#'+[1,3,5].map(i=>Math.max(0,parseInt(color.slice(i,i+2),16)-35).toString(16).padStart(2,'0')).join('');
   return {...look,...clothes,skin,skinD:darken(skin),hairColor,hairStyle:look.hair||'curto',
-    glasses:look.accessory==='oculos',mask:false,hat:look.headwear==='sem'?'none':base.hat,
+    glasses:look.accessory==='oculos',mask:false,headwear,hat:headwear==='none'?'none':base.hat,playerStyle:true,
     name:look.gender==='feminino'?'Soldada':'Soldado'};
 }
 // uniforme do jogador: preserva a era dos equipamentos e aplica a aparência escolhida.

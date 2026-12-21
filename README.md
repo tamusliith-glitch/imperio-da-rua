@@ -4,7 +4,7 @@ Jogo de navegador no estilo RPG de crime e gangues, com missões, duelos animado
 
 É um **arquivo único** (`imperio-da-rua.html`): abre com dois cliques em qualquer navegador, no computador ou no celular. Não precisa instalar nada, não tem servidor e o progresso fica salvo no próprio navegador.
 
-Na entrada, escolha nome, país e aparência do personagem. A data de nascimento é opcional e fica apenas neste navegador. Gênero, cabelo, tom de pele, roupa, cobertura da cabeça e acessórios podem ser personalizados; editar a aparência depois de começar custa 5.000 ouros.
+Na entrada, escolha nome, país e aparência do personagem. A data de nascimento é opcional e fica apenas neste navegador. A arte do personagem usa um estilo de soldado cartunesco de proporções cabeçudas, com capacetes variados, cores de farda e acessórios visuais como granadas, rádio, mochila e mini drone decorativo. Gênero, cabelo e tom de pele também podem ser personalizados; editar a aparência depois de começar custa 5.000 ouros.
 
 ## Como abrir
 
