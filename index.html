@@ -550,6 +550,11 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .skill-attribute{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#efe6cc;border:1px solid #c9b28a;border-radius:6px;padding:8px}
 .skill-attribute small{display:block;color:#57534e;font-size:11px;line-height:1.25;margin-top:3px}
 .skill-attribute .btn{flex:none;padding:6px 10px}
+.class-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.class-choice{padding:10px;text-align:left;background:#251710;border:1px solid #70553a;border-radius:7px;color:#f4e7ca;cursor:pointer}
+.class-choice.selected{border:2px solid #e6ad42;background:#42251a;box-shadow:0 0 0 1px #e6ad4233}
+.class-choice b{display:block;color:#fbbf24;font-size:15px;margin-bottom:3px}
+.class-choice small{display:block;color:#d7c7ad;line-height:1.35}
 .pxsprite.player-custom .pxarm{top:137px}
 .appearance-preview .psp .pxwrap{transform:translateX(-50%) scale(.74)}
 @media(max-width:760px){.skill-grid{grid-template-columns:1fr}}
@@ -562,6 +567,13 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 // ================= DADOS =================
 const SAVE='imperio-da-rua-v3', MAX_LEVEL=1000, PTS_LEVEL=3, MAX_ENERGY=200, MAX_SLOTS=25, BASE_INVENTORY_SLOTS=10, INVENTORY_SLOT_COST=5000, SHOP_VERSION=2;
 const APPEARANCE_EDIT_COST=5000;
+const CLASS_ROLES=[
+  {id:'soldado',name:'Soldado',damage:.10,reduction:.70,description:'Resistente na linha de frente.'},
+  {id:'sniper',name:'Sniper',damage:.50,reduction:.10,description:'Especialista em causar dano elevado.'},
+  {id:'engenheiro',name:'Engenheiro',damage:.35,reduction:.25,description:'Combina ataque e proteção.'},
+  {id:'medico',name:'Médico',damage:.20,reduction:.05,description:'Apoio versátil com bônus equilibrados.'}
+];
+const roleById=id=>CLASS_ROLES.find(role=>role.id===id)||CLASS_ROLES[0];
 const APPEARANCE_DEFAULTS={gender:'masculino',skin:'#d9a878',hair:'curto',hairColor:'#30231c',clothes:'oliva',headwear:'brodie',accessory:'nenhum'};
 const SKIN_TONES=[['#f5d7bd','Clara'],['#e9b995','Bege'],['#d9a878','Média'],['#bd815b','Morena'],['#966142','Marrom'],['#69432f','Escura']];
 const HAIR_COLORS=[['#171615','Preto'],['#30231c','Castanho escuro'],['#70472f','Castanho'],['#c6a15b','Loiro'],['#a14432','Ruivo'],['#a5a29b','Grisalho']];
@@ -724,8 +736,8 @@ function hms(ms){const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%
 const ATTRS=[
 {k:'forca',label:'Força',desc:'+4 ataque e +0,5 defesa por ponto'},
 {k:'vida',label:'Vida',desc:'+15 vida e +1 energia por ponto'},
-{k:'critico',label:'Crítico',desc:'+1,5% de crítico por ponto (máx. 60%)'},
-{k:'esquiva',label:'Esquiva',desc:'+1,2% de esquiva por ponto (máx. 40%)'}];
+{k:'critico',label:'Sorte',desc:'+1,5% de chance de crítico por ponto (máx. 60%)'},
+{k:'esquiva',label:'Tenacidade',desc:'+1,2% de chance de esquiva por ponto (máx. 40%)'}];
 
 // ================= LÓGICA =================
 const ENERGY_MS=600000, HP_MS=20000;  // energia: +1 a cada 10 min
@@ -738,13 +750,15 @@ function derive(s){
   let critBonus=0,dodgeBonus=0;
   for(const sl of EQUIP_SLOTS){const it=itemById(s.equipped[sl]);
     if(it){const v=iv(it,s.level);atk+=v.attack;def+=v.defense;hp+=v.hp;critBonus+=v.crit;dodgeBonus+=v.dodge}}
-  return {attack:atk,defense:def,maxHp:hp,maxEnergy:Math.min(100,20+s.attrs.vida),
+  const role=roleById(s.role);
+  return {attack:atk,defense:def,maxHp:hp,maxEnergy:Math.min(100,20+s.attrs.vida),role,
+    roleDamage:role.damage,damageReduction:role.reduction,
     crit:Math.min(60,+(5+s.attrs.critico*1.5+critBonus).toFixed(1)),
     dodge:Math.min(40,+(3+s.attrs.esquiva*1.2+dodgeBonus).toFixed(1))};
 }
-function createGame(name,attrs,profile={country:'BR',birthDate:'',appearance:defaultAppearance()}){
-  const s={name:name.trim(),country:profile.country,birthDate:profile.birthDate||'',appearance:{...profile.appearance},
-    level:1,xp:0,cash:200,honor:0,points:0,attrs:{...attrs},inventory:[],inventorySlots:BASE_INVENTORY_SLOTS,
+function createGame(name,attrs,profile={country:'BR',birthDate:'',appearance:defaultAppearance(),role:'soldado'}){
+  const s={name:name.trim(),country:profile.country,birthDate:profile.birthDate||'',appearance:{...profile.appearance},role:roleById(profile.role).id,
+    level:1,xp:0,cash:200,honor:0,points:3,attrs:{...attrs},inventory:[],inventorySlots:BASE_INVENTORY_SLOTS,
     equipped:{weapon:'webley',cap:null,armor:null,mask:null,nade:null,boots:null,acc:null},defeated:{},lastTick:Date.now(),shopAt:0,stock:[]};
   const d=derive(s);s.hp=d.maxHp;s.energy=Math.min(100,d.maxEnergy);
   refreshShop(s,true);return s;
@@ -790,6 +804,7 @@ function fight(s,r){
     const dodge=pl?3:d.dodge, crit=pl?d.crit:5;
     if(Math.random()*100<dodge){log.push({actor:pl?'player':'rival',dodge:true,dmg:0});continue}
     let dmg=hitDmg(atk,def);const c=Math.random()*100<crit;if(c)dmg=Math.round(dmg*1.7);
+    dmg=Math.max(1,Math.round(dmg*(pl?1+d.roleDamage:1-d.damageReduction)));
     if(pl)rhp=Math.max(0,rhp-dmg);else php=Math.max(0,php-dmg);
     log.push({actor:pl?'player':'rival',dmg,crit:c,php,rhp});
   }
@@ -817,13 +832,14 @@ let game=null;
 try{const raw=localStorage.getItem(SAVE);if(raw){game=JSON.parse(raw);normalizeInventory(game);regen(game);
   if(!game.stock||!game.stock.length||game.shopVersion!==SHOP_VERSION)refreshShop(game,true);
   if(!game.country)game.country='BR';
+  game.role=roleById(game.role).id;
   if(!game.appearance)game.appearance=defaultAppearance();
   else game.appearance={...APPEARANCE_DEFAULTS,...game.appearance};
   if(typeof game.birthDate!=='string')game.birthDate='';}}catch(e){game=null}
 let view='equip', flash=null, shopSlot='weapon';
 const SIDEMENU=[{id:'equip',ic:'🎖',tx:'Interface'},{id:'appearance',ic:'🎨',tx:'Aparência'},{id:'missions',ic:'🎯',tx:'Missões'},
   {id:'rivals',ic:'⚔',tx:'Duelos'},{id:'shop',ic:'🏪',tx:'Loja'},
-  {id:'rank',ic:'🏆',tx:'Rank'},{id:'character',ic:'👤',tx:'Perfil'}];
+  {id:'rank',ic:'🏆',tx:'Rank'}];
 // ---- ranks: outros jogadores fictícios + você, ordenados por nível, ouro e honra ----
 const NPC_RANK=[
  {name:'Slava',level:63,gold:412000,honor:5300},
@@ -861,7 +877,7 @@ function viewRank(){
     ${rankTable(b.ouro,'gold','Ouro','🪙')}
     ${rankTable(b.honra,'honor','Honra','🎖')}
   </div>`;
-} create={name:'',country:'BR',birth:{day:'',month:'',year:''},appearance:defaultAppearance(),attrs:{forca:4,vida:4,critico:1,esquiva:1}};
+} create={name:'',country:'BR',birth:{day:'',month:'',year:''},appearance:defaultAppearance(),role:'soldado',attrs:{forca:4,vida:4,critico:1,esquiva:1}};
 let appearanceDraft=null;
 const save=()=>game&&localStorage.setItem(SAVE,JSON.stringify(game));
 setInterval(()=>{if(game&&!document.getElementById('fight')){regen(game);save();renderHeader()}},1000);
@@ -925,6 +941,7 @@ const A={
   reset(){if(confirm('Começar um novo jogo? Seu progresso será apagado.')){localStorage.removeItem(SAVE);game=null;render()}},
   cName(v){create.name=v;document.getElementById('startBtn').disabled=!canStart()},
   cProfile(k,v){if(k==='birthDate'){create.birth.day=v.day;create.birth.month=v.month;create.birth.year=v.year}else create[k]=v;render()},
+  cRole(v){create.role=v;render()},
   cAppearance(k,v){create.appearance[k]=v;render()},
   draftAppearance(k,v){appearanceDraft[k]=v;render()},
   saveAppearance(){if(!appearanceDraft)return;
@@ -933,7 +950,7 @@ const A={
     game.cash-=APPEARANCE_EDIT_COST;game.appearance={...appearanceDraft};appearanceDraft=null;save();view='equip';setMsg('Aparência atualizada!',true)},
   cancelAppearance(){appearanceDraft=null;view='equip';render()},
   cBump(k,n){const a=create.attrs;const rem=10-Object.values(a).reduce((x,y)=>x+y,0);if(n>0&&rem<=0)return;a[k]=Math.max(0,a[k]+n);render()},
-  start(){if(!canStart())return;game=createGame(create.name,create.attrs,{country:create.country,birthDate:birthDateValue(),appearance:create.appearance});save();view='equip';render()}
+  start(){if(!canStart())return;game=createGame(create.name,create.attrs,{country:create.country,birthDate:birthDateValue(),appearance:create.appearance,role:create.role});save();view='equip';render()}
 };
 function birthDateValue(){
   const {day,month,year}=create.birth;
@@ -980,6 +997,12 @@ function appearanceFields(appearance,handler){
     ${select('accessory','Acessórios',ACCESSORY_STYLES)}
   </div>`;
 }
+function roleFields(selected){
+  return `<div class="class-choices">${CLASS_ROLES.map(role=>`<button type="button" class="class-choice ${selected===role.id?'selected':''}"
+    aria-pressed="${selected===role.id}" onclick="A.cRole('${role.id}')">
+    <b>${role.name}</b><small>+${Math.round(role.damage*100)}% dano · ${Math.round(role.reduction*100)}% menos dano recebido</small>
+    <small>${role.description}</small></button>`).join('')}</div>`;
+}
 function previewCharacter(appearance){
   return `<div class="appearance-preview"><b class="gold">Prévia do personagem</b>
     <div class="psp">${spriteHTML('p',makePlayerOutfit(appearance,1,'webley'),'webley')}</div></div>`;
@@ -1015,9 +1038,12 @@ function viewCreate(){
       </label>
       ${birthDateFields()}
     </div>
+    <h2 style="margin:18px 0 4px">Escolha sua função</h2>
+    <p class="dim" style="font-size:12px;margin:0">Os bônus de dano se aplicam nos duelos.</p>
+    ${roleFields(create.role)}
     <h2 style="margin:18px 0 8px">Aparência</h2>
     ${appearanceFields(create.appearance,'A.cAppearance')}
-    <p class="privacy-note" style="margin-top:10px">O país e a data de nascimento não são publicados. Seu personagem começa com os atributos iniciais já distribuídos.</p>
+    <p class="privacy-note" style="margin-top:10px">O país e a data de nascimento não são publicados. Você começa com 3 pontos de habilidade para distribuir na Interface.</p>
     <button id="startBtn" class="btn" style="width:100%;padding:14px;margin-top:12px;font-size:16px" onclick="A.start()" ${canStart()?'':'disabled'}>Começar a jornada</button>
   </div>${previewCharacter(create.appearance)}</div>
   </div></div>`;
@@ -1072,7 +1098,7 @@ function viewShop(){
 }
 function viewChar(){
   const d=derive(game);
-  const eff={forca:`${d.attack} ataque / ${d.defense} defesa`,vida:`${d.maxHp} vida / ${d.maxEnergy} energia`,critico:`${d.crit}% crítico`,esquiva:`${d.dodge}% esquiva`};
+  const eff={forca:`${d.attack} ataque / ${d.defense} defesa`,vida:`${d.maxHp} vida / ${d.maxEnergy} energia`,critico:`${d.crit}% de crítico`,esquiva:`${d.dodge}% de esquiva`};
   return `<div class="two" style="margin-bottom:14px">
    <div class="pcard" style="padding:0;overflow:hidden">
      <div class="spritebox"><div class="psp">${spriteHTML('p',playerOutfit())}</div></div>
@@ -1081,14 +1107,14 @@ function viewChar(){
    </div>
    <div class="pcard"><h2 style="margin-top:0">Equipados</h2>
      ${SLOTS.map(s=>{const it=itemById(game.equipped[s.id]);return `<div class="prow"><span>${s.label}</span><b>${it?it.name+' '+stats(it):'—'}</b></div>`}).join('')}
-     <div class="prow"><span>Crítico</span><b>${d.crit}%</b></div><div class="prow"><span>Esquiva</span><b>${d.dodge}%</b></div>
+     <div class="prow"><span>Sorte · crítico</span><b>${d.crit}%</b></div><div class="prow"><span>Tenacidade · esquiva</span><b>${d.dodge}%</b></div>
    </div></div>
   <div class="card"><h2 style="margin-top:0">Atributos</h2>
   <div class="grid2">${ATTRS.map(a=>`<div class="box">
    <div class="gold">${a.label}: <b style="color:#fff">${game.attrs[a.k]}</b></div><div class="dim" style="font-size:12px">${a.desc}</div>
    <div style="font-size:13px;margin-top:3px">Atual: ${eff[a.k]}</div></div>`).join('')}</div></div>
   <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Estatísticas de combate</h2><div class="grid3">
-  ${[['⚔','Ataque',d.attack],['🛡','Defesa',d.defense],['❤','Vida máx.',d.maxHp],['🎯','Crítico',d.crit+'%'],['💨','Esquiva',d.dodge+'%']]
+  ${[['⚔','Ataque',d.attack],['🛡','Defesa',d.defense],['❤','Vida máx.',d.maxHp],['🎯','Sorte · crítico',d.crit+'%'],['💨','Tenacidade · esquiva',d.dodge+'%']]
    .map(s=>`<div class="box" style="text-align:center"><div style="font-size:20px">${s[0]}</div><div style="font-size:24px;font-weight:800">${s[2]}</div><div class="dim" style="font-size:12px">${s[1]}</div></div>`).join('')}</div></div>
   <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Equipamentos</h2><div class="grid3">
   ${SLOTS.map(s=>{const it=itemById(game.equipped[s.id]);return `<div class="box"><div class="dim" style="font-size:12px;text-transform:uppercase">${s.label}</div>
@@ -1128,7 +1154,7 @@ function viewEquip(){
       <div class="spritebox profile-sprite"><div class="psp">${spriteHTML('p',playerOutfit(),game.equipped.weapon)}</div></div>
       <div class="profile-details">
         <div class="profile-title"><b>${countryFlag(game.country)} ${esc(game.name)}</b><span class="lvl">Nível ${game.level}</span></div>
-        <div class="pstats">${[['Vida',game.hp+' / '+d.maxHp],['Ataque',d.attack],['Defesa',d.defense],['Crítico',d.crit+'%'],['Esquiva',d.dodge+'%']]
+        <div class="pstats">${[['Função',d.role.name],['Dano causado',`+${Math.round(d.roleDamage*100)}%`],['Dano recebido',`−${Math.round(d.damageReduction*100)}%`],['Vida',game.hp+' / '+d.maxHp],['Ataque',d.attack],['Defesa',d.defense],['Sorte · crítico',d.crit+'%'],['Tenacidade · esquiva',d.dodge+'%']]
           .map(r=>`<div class="prow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
       </div>
     </div>
@@ -1628,8 +1654,8 @@ function showFight(r,res){
   const el=document.createElement('div');el.id='fight';
   el.innerHTML=`<div class="alley" id="alley">
     <div class="bld b1"></div><div class="bld b2"></div><div class="bld b3"></div><div class="lamp"></div><div class="fog"></div>
-    ${fpanel('p',game.name,game.level,res.startHp,maxP,[['Ataque',d.attack],['Defesa',d.defense],['Crítico',d.crit+'%'],['Esquiva',d.dodge+'%'],['Arma',esc(wp)]],playerOutfit(),pWeaponId)}
-    ${fpanel('r',r.name,r.level,r.hp,r.hp,[['Ataque',r.attack],['Defesa',r.defense],['Crítico','5%'],['Esquiva','3%'],['Arma',rw.name],['Título',r.title]],rivalOutfit(rivalIndex),rWeaponId)}
+    ${fpanel('p',game.name,game.level,res.startHp,maxP,[['Função',d.role.name],['Dano causado',`+${Math.round(d.roleDamage*100)}%`],['Dano recebido',`−${Math.round(d.damageReduction*100)}%`],['Ataque',d.attack],['Defesa',d.defense],['Sorte · crítico',d.crit+'%'],['Tenacidade · esquiva',d.dodge+'%'],['Arma',esc(wp)]],playerOutfit(),pWeaponId)}
+    ${fpanel('r',r.name,r.level,r.hp,r.hp,[['Ataque',r.attack],['Defesa',r.defense],['Sorte · crítico','5%'],['Tenacidade · esquiva','3%'],['Arma',rw.name],['Título',r.title]],rivalOutfit(rivalIndex),rWeaponId)}
     <div class="flog" id="log"></div>
     <div class="turn" id="turn"></div>
     <button class="btn ghost fskip" id="skip">Pular ⏭</button>

@@ -34,7 +34,9 @@ Mostra **6 itens por vez: 2 armas e 4 equipamentos variados**, sempre de nível 
 
 ### Interface
 
-Na aba principal **Interface**, o personagem e o inventário ficam à esquerda; à direita, os itens são separados em **Equipamento** e **Equipamento de combate**. O inventário começa com **10 espaços**; cada espaço extra custa **5.000 ouros**, até o limite de 25. Ao equipar, o item sai do inventário e não ocupa espaço. Arraste-o de volta para um espaço livre para guardá-lo novamente. Você recebe **3 pontos de habilidade por nível** e distribui esses pontos nessa aba.
+Na aba principal **Interface**, o personagem e o inventário ficam à esquerda; à direita, os itens são separados em **Equipamento** e **Equipamento de combate**. O inventário começa com **10 espaços**; cada espaço extra custa **5.000 ouros**, até o limite de 25. Ao equipar, o item sai do inventário e não ocupa espaço. Arraste-o de volta para um espaço livre para guardá-lo novamente. Você começa com **3 pontos de habilidade** e recebe mais **3 por nível**, para distribuir nessa aba.
+
+Na criação, escolha uma função: **Soldado** (+10% dano, −70% dano recebido), **Sniper** (+50%, −10%), **Engenheiro** (+35%, −25%) ou **Médico** (+20%, −5%). Esses bônus se aplicam nos duelos e aparecem nos status da Interface. O atalho **Perfil** foi removido.
 
 ### Rank
 
@@ -62,10 +64,10 @@ Cada peça **cresce junto com o personagem**: quanto mais alto o seu nível acim
 |---|---|
 | Força | +4 de ataque e +0,5 de defesa |
 | Vida | +15 de vida e +1 de energia |
-| Crítico | +1,5% de chance (máximo 60%) |
-| Esquiva | +1,2% de chance (máximo 40%) |
+| Sorte | +1,5% de chance de crítico (máximo 60%) |
+| Tenacidade | +1,2% de chance de esquiva (máximo 40%) |
 
-Você distribui 10 pontos na criação do personagem e ganha **3 pontos de habilidade por nível**, até o **nível 1000**. Distribua-os nos atributos pela aba **Interface**. O crítico faz +70% de dano; a esquiva anula o dano.
+Os atributos iniciais são distribuídos na criação. Você começa com **3 pontos de habilidade** e ganha mais **3 por nível**, até o **nível 1000**. Distribua-os nos atributos pela aba **Interface**. A Sorte aumenta a chance de crítico; a Tenacidade aumenta a chance de esquiva.
 
 **Energia é infinita** nesta versão: missões e duelos não gastam energia.
 
