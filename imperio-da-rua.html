@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Império da Rua</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#150f0b;color:#f5f5f4;font-family:Segoe UI,Arial,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:0}
+button:disabled{opacity:.4;cursor:not-allowed}
+.gold{color:#fbbf24}.muted{color:#a8a29e}.dim{color:#78716c}.red{color:#fb7185}.blue{color:#7dd3fc}.green{color:#6ee7b7}
+.card{background:#241a14;border:1px solid #78350f66;border-radius:12px;padding:16px}
+.btn{background:#d97706;color:#1c1917;font-weight:700;border-radius:8px;padding:8px 16px}
+.btn:hover:not(:disabled){background:#f59e0b}
+.btn.red{background:#be123c;color:#fff}.btn.red:hover:not(:disabled){background:#e11d48}
+.btn.blue{background:#0369a1;color:#fff}
+.btn.ghost{background:#1a1310;color:#d6d3d1;border:1px solid #78350f66}
+.tag{font-size:10px;border-radius:4px;padding:2px 6px;background:#292524;border:1px solid #57534e;color:#d6d3d1}
+header{position:sticky;top:0;z-index:5;background:#1c130ef2;border-bottom:1px solid #78350f66}
+.hwrap{max-width:1100px;margin:auto;padding:10px 20px;display:flex;gap:18px;align-items:center}
+.avatar{width:42px;height:42px;border-radius:50%;background:#d97706;color:#1c1917;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:20px}
+.bar{flex:1;min-width:150px}.bar .lbl{display:flex;justify-content:space-between;font-size:11px;color:#a8a29e;margin-bottom:3px}
+.track{height:9px;background:#0c0a09;border-radius:9px;overflow:hidden}.fill{height:100%;transition:width .5s}
+nav{max-width:1100px;margin:16px auto 0;padding:0 20px;display:flex;gap:6px}
+nav button{background:#241a14;color:#a8a29e;border:1px solid #78350f66;border-radius:10px;padding:10px 20px;font-size:15px;font-weight:600}
+nav button.on{background:#d97706;color:#1c1917}
+main{max-width:1100px;margin:auto;padding:20px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#241a14;border:1px solid #78350f66;border-radius:12px;padding:12px 16px;margin-bottom:8px}
+.row.off{opacity:.45}.row.eq{border-color:#05966999;background:#022c2233}
+.sub{font-size:12px;color:#a8a29e;display:flex;gap:12px;flex-wrap:wrap;margin-top:3px}
+h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.box{background:#1a1310;border-radius:10px;padding:14px}
+.msg{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.msg.ok{background:#064e3b55;border:1px solid #05966988;color:#a7f3d0}.msg.err{background:#88133755;border:1px solid #e11d4888;color:#fecdd3}
+/* combate */
+#fight{position:fixed;inset:0;background:#000d;z-index:50;display:flex;align-items:center;justify-content:center}
+.arena{width:900px;max-width:96vw;background:linear-gradient(#2a1d14,#120c08);border:2px solid #b45309;border-radius:18px;padding:20px;position:relative;overflow:hidden}
+.panels{display:flex;justify-content:space-between;gap:20px}
+.pan{flex:1;background:#0008;border:1px solid #78350f88;border-radius:10px;padding:10px}
+.stage{position:relative;height:230px;margin:14px 0;border-bottom:3px solid #44403c;background:radial-gradient(ellipse at 50% 100%,#3a2a1c,transparent 70%)}
+.fig{position:absolute;bottom:0;width:90px;height:170px;transition:transform .15s}
+.fig.p{left:90px}.fig.r{right:90px;transform:scaleX(-1)}
+.head{width:40px;height:40px;border-radius:50%;background:#d6a77a;margin:0 auto;position:relative;border:2px solid #0005}
+.hat{position:absolute;top:-10px;left:-8px;width:56px;height:16px;background:#1c1917;border-radius:6px 6px 2px 2px}
+.body{width:54px;height:70px;margin:2px auto 0;border-radius:10px 10px 4px 4px}
+.legs{width:46px;height:56px;margin:0 auto;background:#292524;border-radius:0 0 4px 4px}
+.gun{position:absolute;top:58px;left:60px;width:58px;height:12px;background:#57534e;border-radius:2px;transform-origin:left center;transition:transform .08s}
+.gun:after{content:'';position:absolute;left:4px;top:10px;width:12px;height:16px;background:#3f2a1a;border-radius:2px}
+.flash{position:absolute;right:-26px;top:-12px;width:34px;height:34px;border-radius:50%;background:radial-gradient(#fff,#fde047 40%,#f97316 70%,transparent);opacity:0}
+.flash.on{animation:fl .18s}
+@keyframes fl{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.6)}}
+.recoil .gun{transform:rotate(-14deg) translateX(-6px)}
+.hit{animation:hit .35s}@keyframes hit{0%,100%{filter:none}30%{filter:brightness(2.5) sepia(1) hue-rotate(-40deg) saturate(6)}}
+.fig.p.hit{transform:translateX(-10px)}.fig.r.hit{transform:scaleX(-1) translateX(-10px)}
+.fig.p.dodge{transform:translateX(-50px) translateY(-25px) rotate(-12deg)}.fig.r.dodge{transform:scaleX(-1) translateX(-50px) translateY(-25px) rotate(-12deg)}
+.bullet{position:absolute;top:125px;width:34px;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,#fde047,#fff);box-shadow:0 0 12px #fbbf24,0 0 22px #f97316}
+.bullet.crit{height:9px;background:linear-gradient(90deg,transparent,#facc15,#fff);box-shadow:0 0 18px #facc15,0 0 40px #facc15}
+.pop{position:absolute;font-weight:900;font-size:24px;animation:pop .9s forwards;text-shadow:0 2px 4px #000}
+.pop.crit{color:#facc15;font-size:34px}
+@keyframes pop{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:translateY(-60px)}}
+.log{height:110px;overflow:auto;background:#0009;border-radius:8px;padding:8px;font-size:13px;line-height:1.5}
+.result{position:absolute;inset:0;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.result h1{font-size:54px;letter-spacing:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ================= DADOS =================
+const SAVE='imperio-da-rua-v2', MAX_LEVEL=30, PTS_LEVEL=3;
+const DISTRICTS=[{name:'Becos do Porto',min:1},{name:'Centro Velho',min:5},{name:'Zona Nobre',min:10}];
+const MISSIONS=[
+['Roubar carteiras','Becos do Porto',1,3,8,20,45,12],['Vigiar a esquina','Becos do Porto',1,4,12,35,60,16],
+['Cobrar dívida do bar','Becos do Porto',2,5,20,60,110,24],['Assaltar banca de jornal','Becos do Porto',3,6,30,90,160,34],
+['Contrabando no cais','Centro Velho',5,7,55,180,300,55],['Extorquir comerciantes','Centro Velho',6,8,70,250,400,70],
+['Desmanchar carro roubado','Centro Velho',7,9,90,350,550,90],['Proteger cassino clandestino','Centro Velho',8,10,110,480,720,115],
+['Roubar joalheria','Zona Nobre',10,11,150,800,1200,160],['Sequestrar carga de luxo','Zona Nobre',12,12,190,1100,1600,210],
+['Invadir mansão do juiz','Zona Nobre',14,14,240,1500,2300,270],['Golpe no banco central','Zona Nobre',17,16,310,2400,3600,360]
+].map((a,i)=>({id:'m'+i,name:a[0],district:a[1],reqLevel:a[2],energy:a[3],power:a[4],cashMin:a[5],cashMax:a[6],xp:a[7]}));
+const RIVALS=[
+['Zé Navalha','Batedor de carteira',1,14,4,90,60,15],['Tonhão','Leão de chácara',3,22,8,140,130,30],
+['Dona Cida','Agiota do bairro',5,32,12,190,260,50],['Lobo','Chefe da torcida',7,44,17,250,420,75],
+['Doutor Sombra','Contador da máfia',10,60,24,330,700,110],['Caveira','Matador de aluguel',13,80,32,420,1100,150],
+['Baronesa','Rainha do contrabando',16,104,42,540,1700,200],['O Padrinho','Dono da cidade',20,140,56,720,3000,300]
+].map((a,i)=>({id:'r'+i,name:a[0],title:a[1],level:a[2],attack:a[3],defense:a[4],hp:a[5],cash:a[6],xp:a[7]}));
+const SLOTS=[{id:'weapon',label:'Arma'},{id:'armor',label:'Roupa'},{id:'acc',label:'Acessório'}];
+const ITEMS=[
+// armas (época)
+{id:'webley',slot:'weapon',name:'Revólver Webley',era:'1ª Guerra',attack:6,price:0,reqLevel:1},
+{id:'espada',slot:'weapon',name:'Espada de Trincheira',era:'1ª Guerra',attack:10,price:250,reqLevel:2},
+{id:'luger',slot:'weapon',name:'Luger P08',era:'1ª Guerra',attack:15,price:600,reqLevel:4},
+{id:'mosin',slot:'weapon',name:'Mosin-Nagant',era:'1ª Guerra',attack:22,price:1300,reqLevel:6},
+{id:'m97',slot:'weapon',name:'Escopeta M97',era:'2ª Guerra',attack:30,price:2400,reqLevel:8},
+{id:'lewis',slot:'weapon',name:'Metralhadora Lewis',era:'1ª Guerra',attack:38,price:4000,reqLevel:10},
+{id:'thompson',slot:'weapon',name:'Thompson',era:'2ª Guerra',attack:48,price:6500,reqLevel:12},
+{id:'mp40',slot:'weapon',name:'MP40',era:'2ª Guerra',attack:58,price:9500,reqLevel:14},
+{id:'garand',slot:'weapon',name:'M1 Garand',era:'2ª Guerra',attack:70,price:14000,reqLevel:16},
+{id:'stg44',slot:'weapon',name:'StG 44',era:'2ª Guerra',attack:85,price:21000,reqLevel:19},
+// roupas
+{id:'jaqueta',slot:'armor',name:'Jaqueta de couro',defense:4,hp:10,price:150,reqLevel:1},
+{id:'sobretudo',slot:'armor',name:'Sobretudo pesado',defense:9,hp:25,price:700,reqLevel:4},
+{id:'colete',slot:'armor',name:'Colete reforçado',defense:16,hp:45,price:2500,reqLevel:8},
+{id:'terno',slot:'armor',name:'Terno blindado',defense:26,hp:80,price:8000,reqLevel:13},
+{id:'blindagem',slot:'armor',name:'Blindagem de chefão',defense:40,hp:130,price:20000,reqLevel:18},
+// acessórios
+{id:'soco',slot:'acc',name:'Soco-inglês',attack:3,price:120,reqLevel:1},
+{id:'relogio',slot:'acc',name:'Relógio de ouro',defense:3,hp:20,price:900,reqLevel:5},
+{id:'charuto',slot:'acc',name:'Charuto cubano',attack:8,hp:20,price:3000,reqLevel:9},
+{id:'anel',slot:'acc',name:'Anel do Padrinho',attack:15,defense:10,hp:50,price:12000,reqLevel:15}
+];
+const itemById=id=>ITEMS.find(i=>i.id===id);
+const ATTRS=[
+{k:'forca',label:'Força',desc:'+4 ataque e +0,5 defesa por ponto'},
+{k:'vida',label:'Vida',desc:'+15 vida e +1 energia por ponto'},
+{k:'critico',label:'Crítico',desc:'+1,5% de crítico por ponto (máx. 60%)'},
+{k:'esquiva',label:'Esquiva',desc:'+1,2% de esquiva por ponto (máx. 40%)'}];
+
+// ================= LÓGICA =================
+const ENERGY_MS=30000, HP_MS=20000;
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const fmt=n=>Math.round(n).toLocaleString('pt-BR');
+const xpForLevel=l=>Math.round(60*Math.pow(l,1.55));
+function derive(s){
+  let atk=5+s.attrs.forca*4, def=2+Math.floor(s.attrs.forca*.5), hp=80+s.attrs.vida*15;
+  for(const sl of SLOTS){const it=itemById(s.equipped[sl.id]);if(it){atk+=it.attack||0;def+=it.defense||0;hp+=it.hp||0}}
+  return {attack:atk,defense:def,maxHp:hp,maxEnergy:20+s.attrs.vida,
+    crit:Math.min(60,+(5+s.attrs.critico*1.5).toFixed(1)),dodge:Math.min(40,+(3+s.attrs.esquiva*1.2).toFixed(1)),
+    power:atk+def+Math.floor(hp/10)};
+}
+function createGame(name,attrs){
+  const s={name:name.trim(),level:1,xp:0,cash:200,points:0,attrs:{...attrs},inventory:['webley'],
+    equipped:{weapon:'webley',armor:null,acc:null},defeated:{},lastTick:Date.now()};
+  const d=derive(s);s.hp=d.maxHp;s.energy=d.maxEnergy;return s;
+}
+function regen(s){ // regeneração por tempo real, inclusive com o jogo fechado
+  const d=derive(s), now=Date.now();
+  if(!s.eAcc)s.eAcc=0; if(!s.hAcc)s.hAcc=0;
+  const el=now-(s.lastTick||now); s.lastTick=now;
+  s.eAcc+=el; s.hAcc+=el;
+  const e=Math.floor(s.eAcc/ENERGY_MS); s.eAcc-=e*ENERGY_MS;
+  const h=Math.floor(s.hAcc/HP_MS); s.hAcc-=h*HP_MS;
+  s.energy=Math.min(d.maxEnergy,s.energy+e);
+  s.hp=Math.min(d.maxHp,s.hp+h*Math.max(2,Math.round(d.maxHp*.03)));
+  if(s.energy>=d.maxEnergy)s.eAcc=0; if(s.hp>=d.maxHp)s.hAcc=0;
+}
+function gainXp(s,xp){
+  const ups=[];s.xp+=xp;
+  while(s.level<MAX_LEVEL&&s.xp>=xpForLevel(s.level)){s.xp-=xpForLevel(s.level);s.level++;s.points+=PTS_LEVEL;ups.push(s.level)}
+  if(ups.length){const d=derive(s);s.hp=d.maxHp;s.energy=d.maxEnergy}
+  if(s.level>=MAX_LEVEL)s.xp=0;
+  return ups;
+}
+function doMission(s,m){
+  const d=derive(s);
+  if(s.level<m.reqLevel)return{ok:false,reason:'Nível insuficiente.'};
+  if(s.energy<m.energy)return{ok:false,reason:'Energia insuficiente.'};
+  if(d.power<m.power)return{ok:false,reason:'Você está fraco demais para essa missão.'};
+  s.energy-=m.energy;const cash=rnd(m.cashMin,m.cashMax);s.cash+=cash;
+  const ups=gainXp(s,m.xp);return{ok:true,cash,xp:m.xp,ups};
+}
+const FIGHT_ENERGY=5;
+function fight(s,r){
+  const d=derive(s);const startHp=s.hp;let php=s.hp,rhp=r.hp;const log=[];
+  const hitDmg=(atk,def)=>Math.max(1,Math.round(atk*(.85+Math.random()*.3)-def*.5));
+  for(let t=0;t<40&&php>0&&rhp>0;t++){
+    const pl=t%2===0;
+    const atk=pl?d.attack:r.attack, def=pl?r.defense:d.defense;
+    const dodge=pl?3:d.dodge, crit=pl?d.crit:5;
+    if(Math.random()*100<dodge){log.push({actor:pl?'player':'rival',dodge:true,dmg:0});continue}
+    let dmg=hitDmg(atk,def);const c=Math.random()*100<crit;if(c)dmg=Math.round(dmg*1.7);
+    if(pl)rhp=Math.max(0,rhp-dmg);else php=Math.max(0,php-dmg);
+    log.push({actor:pl?'player':'rival',dmg,crit:c,php,rhp});
+  }
+  const win=rhp<=0||(php>0&&rhp/r.hp<php/d.maxHp);
+  s.energy-=FIGHT_ENERGY;
+  let cash=0,xp=0,ups=[];
+  if(win){cash=r.cash;xp=r.xp;s.cash+=cash;s.defeated[r.id]=(s.defeated[r.id]||0)+1;s.hp=Math.max(1,php);ups=gainXp(s,xp)}
+  else{cash=-Math.round(s.cash*.1);s.cash+=cash;s.hp=Math.max(1,php)}
+  return{win,startHp,log,cash,xp,ups,endHp:s.hp};
+}
+
+// ================= ESTADO =================
+let game=null;
+try{const raw=localStorage.getItem(SAVE);if(raw){game=JSON.parse(raw);regen(game)}}catch(e){game=null}
+let view='missions', flash=null, shopSlot='weapon', create={name:'',attrs:{forca:4,vida:4,critico:1,esquiva:1}};
+const save=()=>game&&localStorage.setItem(SAVE,JSON.stringify(game));
+setInterval(()=>{if(game&&!document.getElementById('fight')){regen(game);save();renderHeader()}},1000);
+const healCost=()=>Math.max(20,Math.round((derive(game).maxHp-game.hp)*1.5));
+function setMsg(text,ok){flash={text,ok};render();clearTimeout(setMsg.t);setMsg.t=setTimeout(()=>{flash=null;render()},3500)}
+const upTxt=u=>u&&u.length?` ⭐ Subiu para o nível ${u[u.length-1]}! +${u.length*PTS_LEVEL} pontos.`:'';
+
+// ================= AÇÕES =================
+const A={
+  tab(v){view=v;flash=null;render()},
+  mission(id){const r=doMission(game,MISSIONS.find(m=>m.id===id));save();
+    r.ok?setMsg(`Missão concluída! +${fmt(r.cash)} $ e +${r.xp} XP.`+upTxt(r.ups),true):setMsg(r.reason,false)},
+  attack(id){const r=RIVALS.find(x=>x.id===id);
+    if(game.hp<=1)return setMsg('Você está ferido demais. Cure-se primeiro.',false);
+    if(game.energy<FIGHT_ENERGY)return setMsg(`Lutar custa ${FIGHT_ENERGY} de energia.`,false);
+    const res=fight(game,r);save();showFight(r,res)},
+  buy(id){const it=itemById(id);
+    if(game.cash<it.price||game.level<it.reqLevel)return setMsg('Dinheiro insuficiente ou nível baixo.',false);
+    game.cash-=it.price;if(!game.inventory.includes(id))game.inventory.push(id);game.equipped[it.slot]=id;
+    const d=derive(game);game.hp=Math.min(game.hp,d.maxHp);save();setMsg(`${it.name} comprado e equipado!`,true)},
+  equip(id){const it=itemById(id);if(game.level<it.reqLevel)return;game.equipped[it.slot]=id;save();render()},
+  unequip(sl){game.equipped[sl]=null;const d=derive(game);game.hp=Math.min(game.hp,d.maxHp);save();render()},
+  spend(k){if(game.points<=0)return;game.points--;game.attrs[k]++;save();render()},
+  heal(){const c=healCost(),d=derive(game);if(game.cash<c||game.hp>=d.maxHp)return;game.cash-=c;game.hp=d.maxHp;save();setMsg('Vida restaurada!',true)},
+  reset(){if(confirm('Começar um novo jogo? Seu progresso será apagado.')){localStorage.removeItem(SAVE);game=null;render()}},
+  cName(v){create.name=v;document.getElementById('startBtn').disabled=!canStart()},
+  cBump(k,n){const a=create.attrs;const rem=10-Object.values(a).reduce((x,y)=>x+y,0);if(n>0&&rem<=0)return;a[k]=Math.max(0,a[k]+n);render()},
+  start(){if(!canStart())return;game=createGame(create.name,create.attrs);save();render()}
+};
+const canStart=()=>create.name.trim().length>=2&&Object.values(create.attrs).reduce((x,y)=>x+y,0)===10;
+
+// ================= TELAS =================
+function bar(label,v,max,color){return `<div class="bar"><div class="lbl"><span>${label}</span><span>${fmt(v)} / ${fmt(max)}</span></div><div class="track"><div class="fill" style="width:${Math.min(100,v/max*100)}%;background:${color}"></div></div></div>`}
+function renderHeader(){
+  const h=document.getElementById('hdr');if(!h)return;const d=derive(game),mx=game.level>=MAX_LEVEL;
+  h.innerHTML=`<div class="hwrap">
+  <div style="display:flex;gap:10px;align-items:center"><div class="avatar">${esc(game.name[0].toUpperCase())}</div>
+  <div><div class="gold" style="font-weight:700">${esc(game.name)}</div><div class="muted" style="font-size:12px">Nível ${game.level}${mx?' • MAX':''}</div></div></div>
+  ${bar('XP',mx?1:game.xp,mx?1:xpForLevel(game.level),'linear-gradient(90deg,#0ea5e9,#38bdf8)')}
+  ${bar('❤ Vida',game.hp,d.maxHp,'linear-gradient(90deg,#e11d48,#fb7185)')}
+  ${bar('⚡ Energia',game.energy,d.maxEnergy,'linear-gradient(90deg,#eab308,#f59e0b)')}
+  <div class="gold" style="font-weight:700;font-size:16px;white-space:nowrap">💰 ${fmt(game.cash)} $</div>
+  ${game.points>0?`<span class="tag" style="background:#064e3b;color:#6ee7b7;border-color:#059669">★ ${game.points} pts</span>`:''}
+  <button class="btn red" onclick="A.heal()" ${game.cash<healCost()||game.hp>=d.maxHp?'disabled':''}>Curar (${fmt(healCost())} $)</button>
+  <button class="btn ghost" title="Recomeçar" onclick="A.reset()">⟲</button></div>`;
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function viewCreate(){
+  const a=create.attrs,rem=10-Object.values(a).reduce((x,y)=>x+y,0);
+  return `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div class="card" style="width:460px;padding:32px">
+  <h1 class="gold" style="text-align:center;font-size:34px">Império da Rua</h1>
+  <p class="muted" style="text-align:center;margin:6px 0 22px">Crie seu capanga e comece sua jornada no crime</p>
+  <input id="nm" maxlength="18" placeholder="Seu apelido de rua" value="${esc(create.name)}" oninput="A.cName(this.value)"
+   style="width:100%;background:#1a1310;border:1px solid #78350f66;border-radius:8px;padding:12px;color:#fef3c7;font-size:15px;margin-bottom:20px">
+  <p style="margin-bottom:10px">Distribua seus pontos (<b class="gold">${rem}</b> restantes)</p>
+  ${ATTRS.map(t=>`<div class="box" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+   <div><div class="gold">${t.label}</div><div class="dim" style="font-size:12px">${t.desc}</div></div>
+   <div style="display:flex;gap:8px;align-items:center"><button class="btn ghost" onclick="A.cBump('${t.k}',-1)" ${a[t.k]<=0?'disabled':''}>−</button>
+   <b style="width:22px;text-align:center">${a[t.k]}</b><button class="btn" onclick="A.cBump('${t.k}',1)" ${rem<=0?'disabled':''}>+</button></div></div>`).join('')}
+  <button id="startBtn" class="btn" style="width:100%;padding:14px;margin-top:12px;font-size:16px" onclick="A.start()" ${canStart()?'':'disabled'}>Começar a jornada</button>
+  </div></div>`;
+}
+function viewMissions(){
+  const d=derive(game);
+  return DISTRICTS.map(ds=>{const locked=game.level<ds.min;
+    return `<h2>📍 ${ds.name} ${locked?`<span class="dim" style="font-size:13px">(libera no nível ${ds.min})</span>`:''}</h2>`+
+    MISSIONS.filter(m=>m.district===ds.name).map(m=>{
+      const weak=d.power<m.power,noE=game.energy<m.energy,lv=game.level<m.reqLevel,off=locked||lv||noE||weak;
+      return `<div class="row ${off?'off':''}"><div><b>${m.name}</b><div class="sub"><span>Nv ${m.reqLevel}</span>
+      <span class="${noE?'red':'gold'}">⚡ ${m.energy} energia</span><span class="${weak?'red':''}">Poder ${m.power}${weak?' (fraco)':''}</span></div></div>
+      <div style="display:flex;gap:14px;align-items:center"><div style="text-align:right;font-size:13px"><div class="gold">${fmt(m.cashMin)}–${fmt(m.cashMax)} $</div><div class="blue">+${m.xp} XP</div></div>
+      <button class="btn" onclick="A.mission('${m.id}')" ${off?'disabled':''}>Fazer</button></div></div>`}).join('')}).join('');
+}
+function viewRivals(){
+  return `<p class="muted" style="margin-bottom:12px">Cada luta custa ${FIGHT_ENERGY} de energia. Derrota = perde 10% do dinheiro.</p>`+RIVALS.map(r=>{const w=game.defeated[r.id]||0,off=game.hp<=1||game.energy<FIGHT_ENERGY;
+    return `<div class="row"><div><b>${r.name}</b> ${w?`<span class="green" style="font-size:12px">• ${w}x</span>`:''}
+    <div class="sub"><i class="dim">${r.title}</i><span>Nv ${r.level}</span><span class="red">⚔ ${r.attack}</span><span class="blue">🛡 ${r.defense}</span><span class="green">❤ ${r.hp}</span></div></div>
+    <div style="display:flex;gap:14px;align-items:center"><span class="gold" style="font-size:13px">${fmt(r.cash)} $ + ${r.xp} XP</span>
+    <button class="btn red" onclick="A.attack('${r.id}')" ${off?'disabled':''}>${game.hp<=1?'Sem vida':'Atacar'}</button></div></div>`}).join('');
+}
+function stats(it){return [it.attack?`<span class="red">⚔ +${it.attack}</span>`:'',it.defense?`<span class="blue">🛡 +${it.defense}</span>`:'',it.hp?`<span class="green">❤ +${it.hp}</span>`:''].join('')}
+function viewShop(){
+  return `<div style="display:flex;gap:6px;margin-bottom:14px">${SLOTS.map(s=>`<button class="btn ${shopSlot===s.id?'':'ghost'}" onclick="shopSlot='${s.id}';render()">${s.label}</button>`).join('')}</div>`+
+  (shopSlot==='weapon'?'<p class="dim" style="font-size:13px;margin-bottom:10px">Armas históricas das Guerras Mundiais, marcadas com sua época.</p>':'')+
+  ITEMS.filter(i=>i.slot===shopSlot).map(it=>{const own=game.inventory.includes(it.id),eq=game.equipped[it.slot]===it.id,lk=game.level<it.reqLevel,poor=game.cash<it.price;
+    return `<div class="row ${eq?'eq':''}"><div><b>${it.name}</b> ${it.era?`<span class="tag">${it.era}</span>`:''} ${eq?'<span class="tag" style="background:#047857;color:#fff">Equipado</span>':own?'<span class="tag">No inventário</span>':''}
+    <div class="sub">${stats(it)}<span>Nv ${it.reqLevel}</span></div></div>
+    <div style="display:flex;gap:14px;align-items:center"><span class="${poor&&!own?'red':'gold'}" style="font-size:13px">${fmt(it.price)} $</span>
+    ${own?`<button class="btn blue" onclick="A.equip('${it.id}')" ${eq||lk?'disabled':''}>${eq?'✓':'Equipar'}</button>`
+    :`<button class="btn" onclick="A.buy('${it.id}')" ${lk||poor?'disabled':''}>${lk?'🔒 Nv '+it.reqLevel:'Comprar'}</button>`}</div></div>`}).join('');
+}
+function viewChar(){
+  const d=derive(game);
+  const eff={forca:`${d.attack} ataque / ${d.defense} defesa`,vida:`${d.maxHp} vida / ${d.maxEnergy} energia`,critico:`${d.crit}% crítico`,esquiva:`${d.dodge}% esquiva`};
+  return `<div class="card"><div style="display:flex;justify-content:space-between"><h2 style="margin-top:0">Atributos</h2>${game.points>0?`<span class="green">${game.points} ponto(s) disponível(is)</span>`:''}</div>
+  <div class="grid2">${ATTRS.map(a=>`<div class="box" style="display:flex;justify-content:space-between;align-items:center"><div>
+   <div class="gold">${a.label}: <b style="color:#fff">${game.attrs[a.k]}</b></div><div class="dim" style="font-size:12px">${a.desc}</div>
+   <div style="font-size:13px;margin-top:3px">Atual: ${eff[a.k]}</div></div><button class="btn" onclick="A.spend('${a.k}')" ${game.points<=0?'disabled':''}>+</button></div>`).join('')}</div></div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Estatísticas de combate</h2><div class="grid3">
+  ${[['⚔','Ataque',d.attack],['🛡','Defesa',d.defense],['❤','Vida máx.',d.maxHp],['⚡','Poder',d.power],['🎯','Crítico',d.crit+'%'],['💨','Esquiva',d.dodge+'%']]
+   .map(s=>`<div class="box" style="text-align:center"><div style="font-size:20px">${s[0]}</div><div style="font-size:24px;font-weight:800">${s[2]}</div><div class="dim" style="font-size:12px">${s[1]}</div></div>`).join('')}</div></div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Equipamentos</h2><div class="grid3">
+  ${SLOTS.map(s=>{const it=itemById(game.equipped[s.id]);return `<div class="box"><div class="dim" style="font-size:12px;text-transform:uppercase">${s.label}</div>
+   ${it?`<div style="display:flex;justify-content:space-between;align-items:start"><div><b>${it.name}</b><div class="sub">${stats(it)}</div></div><button class="btn ghost" onclick="A.unequip('${s.id}')">−</button></div>`:'<div class="dim">Vazio — visite a loja</div>'}</div>`}).join('')}</div></div>`;
+}
+function render(){
+  const app=document.getElementById('app');
+  if(!game){app.innerHTML=viewCreate();return}
+  const tabs=[['missions','🎯 Missões'],['rivals','⚔ Rivais'],['shop','🏪 Loja'],['character','👤 Personagem']];
+  const d=derive(game);
+  app.innerHTML=`<header id="hdr"></header><nav>${tabs.map(t=>`<button class="${view===t[0]?'on':''}" onclick="A.tab('${t[0]}')">${t[1]}</button>`).join('')}</nav>
+  <main>${flash?`<div class="msg ${flash.ok?'ok':'err'}">${flash.text}</div>`:''}
+  ${game.hp<=1?`<div class="msg err">Você está ferido! Cure-se para lutar novamente (ou espere a vida regenerar).</div>`:''}
+  ${view==='missions'?viewMissions():view==='rivals'?viewRivals():view==='shop'?viewShop():viewChar()}</main>`;
+  renderHeader();
+}
+
+// ================= CENA DE COMBATE =================
+function figure(side,color,weapon){return `<div class="fig ${side}" id="f-${side}"><div class="head"><div class="hat"></div></div>
+ <div class="body" style="background:${color}"></div><div class="legs"></div><div class="gun" title="${esc(weapon)}"><div class="flash" id="fl-${side}"></div></div></div>`}
+function showFight(r,res){
+  const d=derive(game),maxP=d.maxHp,wp=(itemById(game.equipped.weapon)||{name:'Punhos'}).name;
+  const el=document.createElement('div');el.id='fight';
+  el.innerHTML=`<div class="arena"><div class="panels">
+   <div class="pan"><b class="gold">${esc(game.name)}</b> <span class="muted">Nv ${game.level} • ${esc(wp)}</span>
+    <div class="track" style="margin-top:6px;height:12px"><div class="fill" id="hp-p" style="background:linear-gradient(90deg,#e11d48,#fb7185);width:${res.startHp/maxP*100}%"></div></div><div class="muted" style="font-size:12px" id="tx-p">${res.startHp} / ${maxP}</div></div>
+   <div class="pan" style="text-align:right"><b class="red">${r.name}</b> <span class="muted">Nv ${r.level} • ${r.title}</span>
+    <div class="track" style="margin-top:6px;height:12px"><div class="fill" id="hp-r" style="background:linear-gradient(90deg,#e11d48,#fb7185);width:100%"></div></div><div class="muted" style="font-size:12px" id="tx-r">${r.hp} / ${r.hp}</div></div></div>
+   <div class="stage" id="stage">${figure('p','#92400e',wp)}${figure('r','#3f3f46','Arma')}</div>
+   <div class="log" id="log"></div>
+   <div style="text-align:right;margin-top:10px"><button class="btn ghost" id="skip">Pular animação</button></div></div>`;
+  document.body.appendChild(el);
+  const stage=el.querySelector('#stage'),logEl=el.querySelector('#log');
+  let i=0,skip=false,timer;
+  const setHp=(who,v,max)=>{el.querySelector('#hp-'+who).style.width=Math.max(0,v/max*100)+'%';el.querySelector('#tx-'+who).textContent=`${v} / ${max}`};
+  const line=(t,c)=>{logEl.innerHTML+=`<div class="${c||''}">${t}</div>`;logEl.scrollTop=1e9};
+  const pop=(x,txt,crit)=>{const p=document.createElement('div');p.className='pop'+(crit?' crit':'');p.style.left=x+'px';p.style.top='40px';p.textContent=txt;stage.appendChild(p);setTimeout(()=>p.remove(),900)};
+  function step(){
+    if(i>=res.log.length)return finish();
+    const L=res.log[i++],pl=L.actor==='player',sh=pl?'p':'r',tg=pl?'r':'p';
+    const W=stage.clientWidth, from=pl?200:W-234, to=pl?W-200:200;
+    const shooter=el.querySelector('#f-'+sh),target=el.querySelector('#f-'+tg);
+    shooter.classList.add('recoil');const fl=el.querySelector('#fl-'+sh);fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
+    setTimeout(()=>shooter.classList.remove('recoil'),120);
+    const b=document.createElement('div');b.className='bullet'+(L.crit?' crit':'');b.style.left=from+'px';if(!pl)b.style.transform='scaleX(-1)';
+    stage.appendChild(b);
+    b.animate([{left:from+'px'},{left:to+'px'}],{duration:320,easing:'linear'}).onfinish=()=>{
+      b.remove();const px=pl?W-170:110;
+      if(L.dodge){target.classList.add('dodge');setTimeout(()=>target.classList.remove('dodge'),380);pop(px,'ESQUIVOU!');
+        line(pl?`💨 ${r.name} esquivou do seu tiro!`:`💨 Você esquivou do tiro de ${r.name}!`,'blue')}
+      else{target.classList.add('hit');setTimeout(()=>target.classList.remove('hit'),350);pop(px,(L.crit?'CRÍTICO! ':'')+'-'+L.dmg,L.crit);
+        if(pl)setHp('r',L.rhp,r.hp);else setHp('p',L.php,maxP);
+        line(pl?`🔫 Você acertou ${r.name}: <b>${L.dmg}</b> de dano${L.crit?' <span class="gold">(CRÍTICO!)</span>':''}`
+               :`🩸 ${r.name} te acertou: <b>${L.dmg}</b> de dano${L.crit?' <span class="gold">(CRÍTICO!)</span>':''}`,pl?'':'red')}
+    };
+    timer=setTimeout(step,skip?0:900);
+  }
+  function finish(){
+    clearTimeout(timer);el.querySelector('#skip').remove();
+    const last=[...res.log].reverse();const lp=last.find(x=>x.php!==undefined),lr=last.find(x=>x.rhp!==undefined);
+    setHp('p',lp?lp.php:res.startHp,maxP);setHp('r',lr?lr.rhp:r.hp,r.hp);
+    const box=document.createElement('div');box.className='result';
+    box.innerHTML=res.win?`<h1 class="gold">VITÓRIA!</h1><div style="font-size:18px">+${fmt(res.cash)} $ &nbsp; <span class="blue">+${res.xp} XP</span></div>${res.ups.length?`<div class="green">⭐ Subiu para o nível ${res.ups[res.ups.length-1]}!</div>`:''}`
+      :`<h1 class="red">DERROTA</h1><div style="font-size:18px">Você perdeu ${fmt(-res.cash)} $</div><div class="muted">Fique mais forte e tente de novo.</div>`;
+    const ok=document.createElement('button');ok.className='btn';ok.textContent='Continuar';ok.onclick=()=>{el.remove();render()};
+    box.appendChild(ok);el.querySelector('.arena').appendChild(box);
+  }
+  el.querySelector('#skip').onclick=()=>{skip=true};
+  line(`⚔ A luta contra ${r.name} começou!`,'gold');timer=setTimeout(step,500);
+}
+render();
+</script>
+</body>
+</html>
