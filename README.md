@@ -32,7 +32,7 @@ Mostra **6 itens por vez: 2 armas e 4 equipamentos variados**, sempre de nível 
 
 ### Interface
 
-Seu card, os atributos, o inventário de 25 espaços e os 7 slots de equipamento ficam na aba **Interface**. Você recebe **3 pontos de habilidade por nível** e distribui esses pontos nos atributos por essa aba. **Para equipar, arraste o item do inventário até o slot correspondente.** O slot se acende quando aceita o item.
+Seu card, os atributos, o inventário e os 7 slots de equipamento ficam na aba **Interface**. O inventário começa com **10 espaços**; cada espaço extra custa **5.000 ouros**, até o limite de 25. Ao equipar, o item sai do inventário e não ocupa espaço. Arraste-o de volta para um espaço livre para guardá-lo novamente. Você recebe **3 pontos de habilidade por nível** e distribui esses pontos nos atributos nessa aba.
 
 ### Rank
 

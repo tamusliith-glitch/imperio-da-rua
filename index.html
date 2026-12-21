@@ -243,6 +243,11 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .cell.legend{background:linear-gradient(#fde68a,#fbbf24);border-color:#a16207;box-shadow:0 0 10px #fbbf2488}
 .cell .cn{font-size:9px;max-width:100%;text-align:center;line-height:1.1;color:#57534e}
 .cell .cempty{color:#c9b28a;font-size:20px}
+.cell.dropzone{border-color:#a16207;background:#fdf3d8}
+.cell.over{border-color:#166534;background:#dcfce7;border-style:solid}
+.cell.locked{background:#d7cdb5;border-color:#aaa087;border-style:dashed;color:#78716c}
+.cell.locked .inv-lock{font-size:22px}
+.cell.locked .inv-unlock{font-size:10px;line-height:1.1;padding:5px 3px;white-space:normal}
 .gpreview{background:#f7f1e0;border:2px solid #c9b28a;border-radius:8px;padding:14px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 .gpreview .gn{font-weight:800;color:#7f1d1d}
 .tag.leg{background:#fbbf24;color:#422006;border-color:#a16207;font-weight:800}
@@ -521,7 +526,7 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 <div id="app"></div>
 <script>
 // ================= DADOS =================
-const SAVE='imperio-da-rua-v3', MAX_LEVEL=1000, PTS_LEVEL=3, MAX_ENERGY=200, MAX_SLOTS=25, SHOP_VERSION=2;
+const SAVE='imperio-da-rua-v3', MAX_LEVEL=1000, PTS_LEVEL=3, MAX_ENERGY=200, MAX_SLOTS=25, BASE_INVENTORY_SLOTS=10, INVENTORY_SLOT_COST=5000, SHOP_VERSION=2;
 const DISTRICTS=[{name:'Becos do Porto',min:1},{name:'Centro Velho',min:5},{name:'Zona Nobre',min:10}];
 const MISSIONS=[
 ['Roubar carteiras','Becos do Porto',1,3,2,20,80,12],['Vigiar a esquina','Becos do Porto',1,4,4,35,110,16],
@@ -617,6 +622,12 @@ function stats(it,level){
     v.dodge?`<span class="teal">💨 +${v.dodge}%</span>`:''].join('');
 }
 const itemById=id=>ITEMS.find(i=>i.id===id);
+function normalizeInventory(s){
+  const equipped=new Set(EQUIP_SLOTS.map(slot=>s.equipped&&s.equipped[slot]).filter(Boolean));
+  s.inventory=[...new Set((Array.isArray(s.inventory)?s.inventory:[]).filter(id=>itemById(id)&&!equipped.has(id)))];
+  const savedSlots=Number.isInteger(s.inventorySlots)?s.inventorySlots:BASE_INVENTORY_SLOTS;
+  s.inventorySlots=Math.min(MAX_SLOTS,Math.max(BASE_INVENTORY_SLOTS,savedSlots,s.inventory.length));
+}
 // ---- loja rotativa: a cada 24h o estoque é sorteado conforme o seu nível ----
 const SHOP_SLOTS=6;                    // a loja mostra sempre 6 equipamentos, sorteados
 const SHOP_WAIT=24*60*60*1000;         // prazo normal: 24 horas
@@ -671,7 +682,7 @@ function derive(s){
     dodge:Math.min(40,+(3+s.attrs.esquiva*1.2+dodgeBonus).toFixed(1))};
 }
 function createGame(name,attrs){
-  const s={name:name.trim(),level:1,xp:0,cash:200,honor:0,points:0,attrs:{...attrs},inventory:['webley'],
+  const s={name:name.trim(),level:1,xp:0,cash:200,honor:0,points:0,attrs:{...attrs},inventory:[],inventorySlots:BASE_INVENTORY_SLOTS,
     equipped:{weapon:'webley',cap:null,armor:null,mask:null,nade:null,boots:null,acc:null},defeated:{},lastTick:Date.now(),shopAt:0,stock:[]};
   const d=derive(s);s.hp=d.maxHp;s.energy=Math.min(100,d.maxEnergy);
   refreshShop(s,true);return s;
@@ -741,7 +752,7 @@ function fight(s,r){
 }
 // ================= ESTADO =================
 let game=null;
-try{const raw=localStorage.getItem(SAVE);if(raw){game=JSON.parse(raw);regen(game);
+try{const raw=localStorage.getItem(SAVE);if(raw){game=JSON.parse(raw);normalizeInventory(game);regen(game);
   if(!game.stock||!game.stock.length||game.shopVersion!==SHOP_VERSION)refreshShop(game,true);}}catch(e){game=null}
 let view='equip', flash=null, shopSlot='weapon';
 const SIDEMENU=[{id:'equip',ic:'🎖',tx:'Interface'},{id:'missions',ic:'🎯',tx:'Missões'},
@@ -802,23 +813,43 @@ const A={
     const res=fight(game,r);save();showFight(r,res)},
   buy(id){const it=itemById(id);
     if(game.cash<it.price||game.level<it.reqLevel)return setMsg('Ouro insuficiente ou nível baixo.',false);
-    if(!game.inventory.includes(id)&&game.inventory.length>=MAX_SLOTS)return setMsg('Inventário cheio. Libere um espaço antes de comprar.',false);
+    if(game.equipped[it.slot]===id||game.inventory.includes(id))return setMsg('Você já possui esse equipamento.',false);
+    if(game.inventory.length>=game.inventorySlots)return setMsg('Inventário cheio. Libere um espaço ou compre mais espaço no inventário.',false);
     game.cash-=it.price;
     if(!game.inventory.includes(id))game.inventory.push(id);   // vai direto para o inventário, sem equipar
     save();setMsg(`${it.name} foi para o inventário. Arraste até a aba de equipamento para usar.`,true)},
-  equip(id){const it=itemById(id);if(game.level<it.reqLevel)return setMsg('Nível insuficiente para esse item.',false);
-    game.equipped[it.slot]=id;const d=derive(game);game.hp=d.maxHp;save();setMsg(`${it.name} equipado!`,true)},
-  dragStart(e,id){e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move';
-    document.querySelectorAll('.slot').forEach(sl=>sl.classList.add('dropzone'))},
-  dragEnd(e){document.querySelectorAll('.slot').forEach(sl=>sl.classList.remove('dropzone','over'))},
+  equip(id){const it=itemById(id);if(!it)return setMsg('Equipamento não encontrado.',false);
+    if(game.level<it.reqLevel)return setMsg('Nível insuficiente para esse item.',false);
+    const index=game.inventory.indexOf(id);
+    if(index<0)return setMsg('Esse item não está no inventário.',false);
+    const previous=game.equipped[it.slot];
+    if(previous===id)return;
+    game.inventory.splice(index,1);
+    if(previous)game.inventory.push(previous);
+    game.equipped[it.slot]=id;const d=derive(game);game.hp=d.maxHp;save();setMsg(`${it.name} equipado! O item saiu do inventário.`,true)},
+  dragStart(e,id,source){e.dataTransfer.setData('text/plain',id);e.dataTransfer.setData('application/x-imperio-source',source);e.dataTransfer.effectAllowed='move';
+    document.querySelectorAll(source==='inventory'?'.slot':'.cell:not(.locked)').forEach(el=>el.classList.add('dropzone'))},
+  dragEnd(e){document.querySelectorAll('.slot,.cell').forEach(el=>el.classList.remove('dropzone','over'))},
   dragOver(e){e.preventDefault();e.dataTransfer.dropEffect='move';e.currentTarget.classList.add('over')},
   dragLeave(e){e.currentTarget.classList.remove('over')},
   drop(e,slot){e.preventDefault();document.querySelectorAll('.slot').forEach(sl=>sl.classList.remove('over'));
     const id=e.dataTransfer.getData('text/plain');if(!id)return;
+    if(e.dataTransfer.getData('application/x-imperio-source')!=='inventory')return;
     const it=itemById(id);if(!it)return;
     if(it.slot!==slot)return setMsg(`Esse item é de ${(SLOTS.find(x=>x.id===it.slot)||{}).label}, não de ${(SLOTS.find(x=>x.id===slot)||{}).label}.`,false);
     A.equip(id)},
-  unequip(sl){game.equipped[sl]=null;const d=derive(game);game.hp=Math.min(game.hp,d.maxHp);save();render()},
+  inventoryDrop(e,index){e.preventDefault();document.querySelectorAll('.cell').forEach(cell=>cell.classList.remove('over'));
+    if(e.dataTransfer.getData('application/x-imperio-source')!=='equipment')return;
+    const id=e.dataTransfer.getData('text/plain'),it=itemById(id),slot=it&&it.slot;
+    if(index>=game.inventorySlots||!it||game.equipped[slot]!==id)return;
+    if(game.inventory.length>=game.inventorySlots)return setMsg('Inventário cheio. Compre mais espaço antes de guardar esse item.',false);
+    game.equipped[slot]=null;game.inventory.splice(Math.min(index,game.inventory.length),0,id);const d=derive(game);game.hp=Math.min(game.hp,d.maxHp);save();setMsg(`${it.name} guardado no inventário.`,true)},
+  unequip(sl){const id=game.equipped[sl];if(!id)return;
+    if(game.inventory.length>=game.inventorySlots)return setMsg('Inventário cheio. Compre mais espaço antes de guardar esse item.',false);
+    const it=itemById(id);game.equipped[sl]=null;game.inventory.push(id);const d=derive(game);game.hp=Math.min(game.hp,d.maxHp);save();setMsg(`${it.name} guardado no inventário.`,true)},
+  unlockInventorySlot(){if(game.inventorySlots>=MAX_SLOTS)return setMsg('Todos os espaços do inventário já foram liberados.',false);
+    if(game.cash<INVENTORY_SLOT_COST)return setMsg(`Você precisa de ${fmt(INVENTORY_SLOT_COST)} ouro para liberar um espaço.`,false);
+    game.cash-=INVENTORY_SLOT_COST;game.inventorySlots++;save();setMsg(`Espaço ${game.inventorySlots} liberado no inventário!`,true)},
   spend(k){if(game.points<=0)return;game.points--;game.attrs[k]++;save();render()},
   renew(){if(!canRefresh(game))return setMsg('A loja só renova depois do prazo.',false);
     const antes=game.stock.length;refreshShop(game,true);save();
@@ -897,8 +928,8 @@ function viewShop(){
     <button class="btn ${ready?'':'ghost'}" onclick="A.renew()" ${ready?'':'disabled'}>
       🔄 Sortear novamente</button>
   </div>
-  <div class="shopgrid">${list.map(it=>{const own=game.inventory.includes(it.id),eq=game.equipped[it.slot]===it.id,
-    lk=game.level<it.reqLevel,poor=game.cash<it.price,full=game.inventory.length>=MAX_SLOTS;const v=iv(it,game.level);
+  <div class="shopgrid">${list.map(it=>{const eq=game.equipped[it.slot]===it.id,own=game.inventory.includes(it.id)||eq,
+    lk=game.level<it.reqLevel,poor=game.cash<it.price,full=game.inventory.length>=game.inventorySlots;const v=iv(it,game.level);
     const sl=SLOTS.find(x=>x.id===it.slot)||{label:''};
     return `<div class="sitem ${it.legend?'legend':''} ${eq?'eq':''}">
       <div class="sart">${it.slot==='weapon'?gunHTML(it):gearHTML(it)}</div>
@@ -942,11 +973,19 @@ function viewEquip(){
     {id:'weapon',ic:'🔫',label:'Arma'},{id:'cap',ic:'🪖',label:'Capacete'},{id:'armor',ic:'🦺',label:'Colete'},
     {id:'mask',ic:'😷',label:'Máscara'},{id:'nade',ic:'💣',label:'Granadas'},{id:'boots',ic:'🥾',label:'Coturnos'},
     {id:'acc',ic:'💍',label:'Acessório'}];
-  const cells=Array.from({length:MAX_SLOTS},(_,i)=>{const id=game.inventory[i],it=id?itemById(id):null;
-    const eq=it&&game.equipped[it.slot]===it.id;
-    return `<div class="cell ${it?'has':''} ${it&&it.legend?'legend':''} ${eq?'eq':''}"
-      ${it?`draggable="true" ondragstart="A.dragStart(event,'${it.id}')" ondragend="A.dragEnd(event)" title="${it.name} — arraste para o slot"`:''}>
-      ${it?`<div class="cart">${it.slot==='weapon'?gunHTML(it):gearHTML(it)}</div><span class="cn">${it.name}</span>`:'<span class="cempty">+</span>'}</div>`}).join('');
+  const cells=Array.from({length:MAX_SLOTS},(_,i)=>{
+    if(i>=game.inventorySlots){
+      const next=i===game.inventorySlots,canPay=game.cash>=INVENTORY_SLOT_COST;
+      return `<div class="cell locked"><span class="inv-lock">🔒</span>${next
+        ?`<button class="btn ghost inv-unlock" onclick="A.unlockInventorySlot()" ${canPay?'':'disabled'}>${fmt(INVENTORY_SLOT_COST)} ouro · liberar</button>`
+        :'<span class="cn">Bloqueado</span>'}</div>`;
+    }
+    const id=game.inventory[i],it=id?itemById(id):null;
+    return `<div class="cell ${it?'has':''} ${it&&it.legend?'legend':''}"
+      ondragover="A.dragOver(event)" ondragleave="A.dragLeave(event)" ondrop="A.inventoryDrop(event,${i})"
+      ${it?`draggable="true" ondragstart="A.dragStart(event,'${it.id}','inventory')" ondragend="A.dragEnd(event)" title="${it.name} — arraste para equipar"`:''}>
+      ${it?`<div class="cart">${it.slot==='weapon'?gunHTML(it):gearHTML(it)}</div><span class="cn">${it.name}</span>`:'<span class="cempty">+</span>'}</div>`;
+  }).join('');
   const w=itemById(game.equipped.weapon);
   return `<div class="two">
    <div>
@@ -965,20 +1004,21 @@ function viewEquip(){
         <button class="btn" onclick="A.spend('${a.k}')" ${game.points<=0?'disabled':''}>+1</button>
       </div>`).join('')}</div>
     </div>
-    <h2>Inventário <span class="dim" style="font-size:12px">${game.inventory.length}/${MAX_SLOTS}</span></h2>
+    <h2>Inventário <span class="dim" style="font-size:12px">${game.inventory.length} itens · ${game.inventorySlots}/${MAX_SLOTS} espaços</span></h2>
     <div class="cells">${cells}</div>
    </div>
    <div>
     <h2 style="margin-top:0">Equipamento de combate</h2>
-    <p class="dim" style="font-size:13px;margin:0 0 8px">Arraste o equipamento do inventário até o slot correspondente.</p>
+    <p class="dim" style="font-size:13px;margin:0 0 8px">Arraste do inventário para equipar ou do equipamento de volta para um espaço liberado.</p>
     <div class="slots">${slots.map(s=>{const it=itemById(game.equipped[s.id]);
-      return `<div class="slot ${it?'has':''}" ondragover="A.dragOver(event)" ondragleave="A.dragLeave(event)" ondrop="A.drop(event,'${s.id}')" onclick="${it?`A.unequip('${s.id}')`:''}">
+      return `<div class="slot ${it?'has':''}" ondragover="A.dragOver(event)" ondragleave="A.dragLeave(event)" ondrop="A.drop(event,'${s.id}')"
+        ${it?`draggable="true" ondragstart="A.dragStart(event,'${it.id}','equipment')" ondragend="A.dragEnd(event)" onclick="A.unequip('${s.id}')" title="${it.name} — arraste para guardar no inventário"`:''}>
         ${it?`<div class="cart">${it.slot==='weapon'?gunHTML(it):gearHTML(it)}</div><span class="sn">${it.name}</span>`
              :`<span class="sl">${s.label}</span>`}</div>`}).join('')}</div>
     <div class="gpreview">${w?gunHTML(w):'<span class="dim">Nenhuma arma equipada</span>'}
       ${w?`<div class="gn">${w.name} ${w.legend?'<span class="tag leg">LENDÁRIA</span>':''}</div>
         <div class="sub">${stats(w)} ${w.crit?`<span class="gold">🎯 +${w.crit}% crítico</span>`:''}</div>`:''}</div>
-    <p class="dim" style="font-size:13px;margin-top:12px">Arraste o equipamento até o slot. Clique num slot equipado para guardar no inventário.</p>
+    <p class="dim" style="font-size:13px;margin-top:12px">Cada item equipado libera seu espaço no inventário. Para guardar, arraste-o para um espaço livre ou clique no slot.</p>
    </div></div>`;
 }
 function viewMisc(){
