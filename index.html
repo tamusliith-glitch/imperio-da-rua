@@ -700,6 +700,7 @@ function normalizeInventory(s){
   s.inventory=[...new Set((Array.isArray(s.inventory)?s.inventory:[]).filter(id=>itemById(id)&&!equipped.has(id)))];
   const savedSlots=Number.isInteger(s.inventorySlots)?s.inventorySlots:BASE_INVENTORY_SLOTS;
   s.inventorySlots=Math.min(MAX_SLOTS,Math.max(BASE_INVENTORY_SLOTS,savedSlots,s.inventory.length));
+  s.attrs={critico:Number.isFinite(s.attrs?.critico)?s.attrs.critico:1,esquiva:Number.isFinite(s.attrs?.esquiva)?s.attrs.esquiva:1};
 }
 // ---- loja rotativa: a cada 24h o estoque é sorteado conforme o seu nível ----
 const SHOP_SLOTS=6;                    // a loja mostra sempre 6 equipamentos, sorteados
@@ -734,8 +735,6 @@ function refreshShop(s,force){
 function hms(ms){const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
   return `${h}h ${String(m).padStart(2,'0')}min`}
 const ATTRS=[
-{k:'forca',label:'Força',desc:'+4 ataque e +0,5 defesa por ponto'},
-{k:'vida',label:'Vida',desc:'+15 vida e +1 energia por ponto'},
 {k:'critico',label:'Sorte',desc:'+1,5% de chance de crítico por ponto (máx. 60%)'},
 {k:'esquiva',label:'Tenacidade',desc:'+1,2% de chance de esquiva por ponto (máx. 40%)'}];
 
@@ -746,12 +745,12 @@ const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const fmt=n=>Math.round(n).toLocaleString('pt-BR');
 const xpForLevel=l=>Math.round(45*Math.pow(l,1.42));
 function derive(s){
-  let atk=5+s.attrs.forca*4, def=2+Math.floor(s.attrs.forca*.5), hp=80+s.attrs.vida*15;
+  let atk=5, def=2, hp=80;
   let critBonus=0,dodgeBonus=0;
   for(const sl of EQUIP_SLOTS){const it=itemById(s.equipped[sl]);
     if(it){const v=iv(it,s.level);atk+=v.attack;def+=v.defense;hp+=v.hp;critBonus+=v.crit;dodgeBonus+=v.dodge}}
   const role=roleById(s.role);
-  return {attack:atk,defense:def,maxHp:hp,maxEnergy:Math.min(100,20+s.attrs.vida),role,
+  return {attack:atk,defense:def,maxHp:hp,maxEnergy:100,role,
     roleDamage:role.damage,damageReduction:role.reduction,
     crit:Math.min(60,+(5+s.attrs.critico*1.5+critBonus).toFixed(1)),
     dodge:Math.min(40,+(3+s.attrs.esquiva*1.2+dodgeBonus).toFixed(1))};
@@ -877,7 +876,7 @@ function viewRank(){
     ${rankTable(b.ouro,'gold','Ouro','🪙')}
     ${rankTable(b.honra,'honor','Honra','🎖')}
   </div>`;
-} create={name:'',country:'BR',birth:{day:'',month:'',year:''},appearance:defaultAppearance(),role:'soldado',attrs:{forca:4,vida:4,critico:1,esquiva:1}};
+} create={name:'',country:'BR',birth:{day:'',month:'',year:''},appearance:defaultAppearance(),role:'soldado',attrs:{critico:1,esquiva:1}};
 let appearanceDraft=null;
 const save=()=>game&&localStorage.setItem(SAVE,JSON.stringify(game));
 setInterval(()=>{if(game&&!document.getElementById('fight')){regen(game);save();renderHeader()}},1000);
@@ -949,7 +948,7 @@ const A={
     if(game.cash<APPEARANCE_EDIT_COST)return setMsg(`Você precisa de ${fmt(APPEARANCE_EDIT_COST)} ouro para editar a aparência.`,false);
     game.cash-=APPEARANCE_EDIT_COST;game.appearance={...appearanceDraft};appearanceDraft=null;save();view='equip';setMsg('Aparência atualizada!',true)},
   cancelAppearance(){appearanceDraft=null;view='equip';render()},
-  cBump(k,n){const a=create.attrs;const rem=10-Object.values(a).reduce((x,y)=>x+y,0);if(n>0&&rem<=0)return;a[k]=Math.max(0,a[k]+n);render()},
+  cBump(k,n){if(!ATTRS.some(a=>a.k===k))return;const a=create.attrs;a[k]=Math.max(0,a[k]+n);render()},
   start(){if(!canStart())return;game=createGame(create.name,create.attrs,{country:create.country,birthDate:birthDateValue(),appearance:create.appearance,role:create.role});save();view='equip';render()}
 };
 function birthDateValue(){
@@ -1098,7 +1097,7 @@ function viewShop(){
 }
 function viewChar(){
   const d=derive(game);
-  const eff={forca:`${d.attack} ataque / ${d.defense} defesa`,vida:`${d.maxHp} vida / ${d.maxEnergy} energia`,critico:`${d.crit}% de crítico`,esquiva:`${d.dodge}% de esquiva`};
+  const eff={critico:`${d.crit}% de crítico`,esquiva:`${d.dodge}% de esquiva`};
   return `<div class="two" style="margin-bottom:14px">
    <div class="pcard" style="padding:0;overflow:hidden">
      <div class="spritebox"><div class="psp">${spriteHTML('p',playerOutfit())}</div></div>

@@ -62,12 +62,10 @@ Cada peça **cresce junto com o personagem**: quanto mais alto o seu nível acim
 
 | Atributo | Efeito por ponto |
 |---|---|
-| Força | +4 de ataque e +0,5 de defesa |
-| Vida | +15 de vida e +1 de energia |
 | Sorte | +1,5% de chance de crítico (máximo 60%) |
 | Tenacidade | +1,2% de chance de esquiva (máximo 40%) |
 
-Os atributos iniciais são distribuídos na criação. Você começa com **3 pontos de habilidade** e ganha mais **3 por nível**, até o **nível 1000**. Distribua-os nos atributos pela aba **Interface**. A Sorte aumenta a chance de crítico; a Tenacidade aumenta a chance de esquiva.
+Os atributos são **Sorte** e **Tenacidade**. Você começa com **3 pontos de habilidade** e ganha mais **3 por nível**, até o **nível 1000**. Distribua-os pela aba **Interface**. A Sorte aumenta a chance de crítico; a Tenacidade aumenta a chance de esquiva.
 
 **Energia é infinita** nesta versão: missões e duelos não gastam energia.
 

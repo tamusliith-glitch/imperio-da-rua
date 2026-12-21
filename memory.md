@@ -22,7 +22,7 @@
 - **Energia infinita** (`INF_ENERGY = true`): missões e duelos não gastam energia. A barra mostra ∞.
 - Regeneração de vida: 3% do máximo a cada 20 s, contando o tempo com o jogo fechado.
 - **Honra nos duelos**: vencer quem tem mais honra rende bônus proporcional à diferença; perder para quem tem menos custa honra extra.
-- **Atributos**: Força (+4 atk, +0,5 def/pt), Vida (+15 HP, +1 energia/pt), Crítico (+1,5%/pt, máx 60%), Esquiva (+1,2%/pt, máx 40%). Crítico = +70% de dano; esquiva = dano zero.
+- **Atributos**: Sorte (+1,5% crítico/pt, máx. 60%) e Tenacidade (+1,2% esquiva/pt, máx. 40%). Crítico = +70% de dano; esquiva = dano zero. Ataque, defesa e vida têm base fixa e vêm dos equipamentos.
 - Missões exigem **defesa mínima** (o antigo "Poder" foi removido).
 - Derrota em duelo: perde 10% do ouro e recebe bem pouco.
 
