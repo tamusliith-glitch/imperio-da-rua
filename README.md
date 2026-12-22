@@ -17,7 +17,7 @@ Na entrada, escolha nome, país e aparência do personagem. A data de nascimento
 
 ### Missões
 
-Único jeito de ganhar XP e subir de nível. Cada missão dá ouro, XP e 2 de honra. São 12 missões em 3 bairros (Becos do Porto, Centro Velho e Zona Nobre), e os bairros liberam conforme o nível. Cada missão pede uma **defesa exigida** — não basta ter número alto, é preciso o equipamento certo.
+Único jeito de ganhar XP e subir de nível. A campanha tem 3 capítulos por bairro, com 4 missões conectadas em cada um. Complete-as na ordem e vença o confronto final para concluir o capítulo e abrir o próximo (também é preciso alcançar o nível exigido). Cada missão dá ouro, XP e 2 de honra; missões concluídas podem ser repetidas para ganhar recursos. Os chefes dão ouro, honra e XP de campanha. Cada missão pede uma **defesa exigida** — não basta ter nível alto, é preciso o equipamento certo.
 
 ### Duelos
 

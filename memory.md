@@ -14,6 +14,7 @@
 ## Loop principal
 
 - **Missões** são o único caminho de XP e de subida de nível. Dão ouro, XP e 2 de honra.
+- Campanha: 3 capítulos/bairros, cada um com 4 missões sequenciais e um chefe final. Missões concluídas podem ser repetidas; chefe vencido libera o capítulo seguinte junto com o requisito de nível. Chefes dão XP de campanha, ouro e 2 de honra; saves antigos migram para a sequência conforme o nível.
 - **Duelos** dão ouro e honra, **nunca XP**. Todo duelo começa com a vida cheia.
 - Nível vai de **1 a 1000**, com 3 pontos de atributo por nível e 3 pontos disponíveis no nível inicial.
 

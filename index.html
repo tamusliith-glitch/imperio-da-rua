@@ -555,6 +555,17 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .skill-attribute small{display:block;color:#57534e;font-size:11px;line-height:1.25;margin-top:3px}
 .skill-attribute .btn{flex:none;padding:6px 10px}
 .stat-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 5px;border-radius:4px;background:#0000000d;font-size:10px;font-weight:700;white-space:nowrap}
+.chapter-banner{background:#f7f1e0;border:2px solid #a8865a;border-radius:8px;padding:12px;margin:12px 0 8px}
+.chapter-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chapter-heading h2{margin:0;color:#7f1d1d}
+.chapter-description,.mission-story{font-size:12px;color:#57534e;line-height:1.4;margin-top:5px}
+.chapter-track{height:8px;background:#d7cdb5;border-radius:8px;overflow:hidden;margin-top:9px}
+.chapter-track b{display:block;height:100%;background:linear-gradient(90deg,#ca8a04,#eab308)}
+.mission-status{display:inline-block;margin-left:6px;color:#7f1d1d;font-size:11px;font-weight:700}
+.boss-panel{background:#efe6cc;border:2px solid #a16207;border-radius:8px;padding:12px;margin:10px 0 18px}
+.boss-panel.done{border-color:#166534;background:#dcfce7}
+.boss-panel h3{color:#7f1d1d;font-size:15px}
+.boss-panel p{font-size:12px;color:#57534e;margin:4px 0 8px}
 .class-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .class-choice{padding:10px;text-align:left;background:#251710;border:1px solid #70553a;border-radius:7px;color:#f4e7ca;cursor:pointer}
 .class-choice.selected{border:2px solid #e6ad42;background:#42251a;box-shadow:0 0 0 1px #e6ad4233}
@@ -564,6 +575,7 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .appearance-preview .psp .pxwrap{transform:translateX(-50%) scale(.74)}
 @media(max-width:760px){.skill-grid{grid-template-columns:1fr}}
 @media(max-width:700px){.appearance-preview .psp .pxwrap{transform:translateX(-50%) scale(.62)}}
+@media(max-width:600px){.mission-row{align-items:stretch;flex-direction:column}.mission-row>div:first-child{min-width:0}.mission-row>div:last-child{justify-content:space-between!important;gap:8px!important}.mission-row>div:last-child>div{text-align:left!important}.mission-status{display:block;margin:3px 0 0}}
 </style>
 </head>
 <body>
@@ -605,7 +617,11 @@ COUNTRIES.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
 const countryByCode=code=>COUNTRIES.find(country=>country.code===code);
 const countryFlag=code=>countryByCode(code)?.flag||'🌐';
 const defaultAppearance=()=>({...APPEARANCE_DEFAULTS});
-const DISTRICTS=[{name:'Becos do Porto',min:1},{name:'Centro Velho',min:5},{name:'Zona Nobre',min:10}];
+const DISTRICTS=[
+  {name:'Becos do Porto',min:1,intro:'Ganhe espaço nos becos, desmonte a rede de cobrança e enfrente o Leão de Chácara.',bossId:'r1',bossXp:80},
+  {name:'Centro Velho',min:5,intro:'Corte o dinheiro da organização no cais e no cassino para chegar ao seu contador.',bossId:'r4',bossXp:180},
+  {name:'Zona Nobre',min:10,intro:'Abra caminho entre os negócios de luxo e desafie quem controla a cidade.',bossId:'r7',bossXp:360}
+];
 const MISSIONS=[
 ['Roubar carteiras','Becos do Porto',1,3,2,20,80,12],['Vigiar a esquina','Becos do Porto',1,4,4,35,110,16],
 ['Cobrar dívida do bar','Becos do Porto',2,5,8,60,190,24],['Assaltar banca de jornal','Becos do Porto',3,6,14,90,280,34],
@@ -614,6 +630,42 @@ const MISSIONS=[
 ['Roubar joalheria','Zona Nobre',10,11,95,800,2100,160],['Sequestrar carga de luxo','Zona Nobre',12,12,125,1100,3000,210],
 ['Invadir mansão do juiz','Zona Nobre',14,14,160,1500,4200,270],['Golpe no banco central','Zona Nobre',17,16,200,2400,6800,360]
 ].map((a,i)=>({id:'m'+i,name:a[0],district:a[1],reqLevel:a[2],energy:a[3],defense:a[4],cashMin:a[5],cashMax:a[6],xp:a[7]}));
+const MISSION_STORIES={
+  m0:'Comece pequeno: faça seu nome e descubra quem controla as esquinas.',
+  m1:'Use o que descobriu para mapear a vigilância e os caminhos do bairro.',
+  m2:'A dívida do bar revela quem financia a operação nos becos.',
+  m3:'Intercepte a banca usada para espalhar recados e force o chefe a aparecer.',
+  m4:'Siga o fluxo de mercadorias no cais até o dinheiro da organização.',
+  m5:'Pressione os comerciantes para descobrir quem protege o contrabando.',
+  m6:'Desmonte a frota que transporta a carga ilegal pelo Centro Velho.',
+  m7:'Proteja o cassino e exponha o contador que coordena as operações.',
+  m8:'Entre na joalheria para financiar o golpe final da Zona Nobre.',
+  m9:'Recupere a carga de luxo que será usada para comprar influência.',
+  m10:'Invada a mansão e encontre os registros que ligam os negócios ao banco.',
+  m11:'Use os registros para atingir o último caixa da organização e chamar o Padrinho.'
+};
+const chapterMissions=district=>MISSIONS.filter(m=>m.district===district);
+function chapterUnlocked(s,index){
+  if(index<0||index>=DISTRICTS.length||s.level<DISTRICTS[index].min)return false;
+  return index===0||!!s.campaign?.completedChapters?.[DISTRICTS[index-1].name];
+}
+function missionSequenceUnlocked(s,m){
+  const list=chapterMissions(m.district),index=list.findIndex(x=>x.id===m.id);
+  return index<=0||!!s.campaign?.completedMissions?.[list[index-1].id];
+}
+function normalizeCampaign(s){
+  if(!s.campaign||typeof s.campaign!=='object'||Array.isArray(s.campaign)){
+    const completedMissions={};
+    for(const m of MISSIONS)if(m.reqLevel<(Number.isFinite(s.level)?s.level:1))completedMissions[m.id]=true;
+    s.campaign={completedMissions,completedChapters:{}};
+    return;
+  }
+  const missions=s.campaign.completedMissions&&typeof s.campaign.completedMissions==='object'&&!Array.isArray(s.campaign.completedMissions)
+    ?s.campaign.completedMissions:{};
+  const chapters=s.campaign.completedChapters&&typeof s.campaign.completedChapters==='object'&&!Array.isArray(s.campaign.completedChapters)
+    ?s.campaign.completedChapters:{};
+  s.campaign={completedMissions:{...missions},completedChapters:{...chapters}};
+}
 const RIVALS=[
 ['Zé Navalha','Batedor de carteira',1,14,4,90,60,15,10],['Tonhão','Leão de chácara',3,22,8,140,130,30,20],
 ['Dona Cida','Agiota do bairro',5,32,12,190,260,50,35],['Lobo','Chefe da torcida',7,44,17,250,420,75,55],
@@ -713,6 +765,7 @@ function normalizeInventory(s){
     critico:Number.isFinite(s.attrs?.critico)?s.attrs.critico:3,
     esquiva:Number.isFinite(s.attrs?.esquiva)?s.attrs.esquiva:3
   };
+  normalizeCampaign(s);
 }
 // ---- loja rotativa: a cada 24h o estoque é sorteado conforme o seu nível ----
 const SHOP_SLOTS=6;                    // a loja mostra sempre 6 equipamentos, sorteados
@@ -779,7 +832,8 @@ function derive(s){
 function createGame(name,attrs,profile={country:'BR',birthDate:'',appearance:defaultAppearance(),role:'soldado'}){
   const s={name:name.trim(),country:profile.country,birthDate:profile.birthDate||'',appearance:{...profile.appearance},role:roleById(profile.role).id,
     level:1,xp:0,cash:200,honor:0,points:3,attrs:{...attrs},inventory:[],inventorySlots:BASE_INVENTORY_SLOTS,
-    equipped:{weapon:'webley',cap:null,armor:null,mask:null,nade:null,boots:null,acc:null},defeated:{},lastTick:Date.now(),shopAt:0,stock:[]};
+    equipped:{weapon:'webley',cap:null,armor:null,mask:null,nade:null,boots:null,acc:null},defeated:{},
+    campaign:{completedMissions:{},completedChapters:{}},lastTick:Date.now(),shopAt:0,stock:[]};
   const d=derive(s);s.hp=d.maxHp;s.energy=Math.min(100,d.maxEnergy);
   refreshShop(s,true);return s;
 }
@@ -802,6 +856,7 @@ function gainXp(s,xp){
   return ups;
 }
 function doMission(s,m){
+  if(!m)return{ok:false,reason:'Missão não encontrada.'};
   const d=derive(s);
   if(s.level<m.reqLevel)return{ok:false,reason:'Nível insuficiente.'};
   if(!INF_ENERGY&&s.energy<m.energy)return{ok:false,reason:'Energia insuficiente.'};
@@ -813,7 +868,7 @@ function doMission(s,m){
   const ups=gainXp(s,m.xp);return{ok:true,cash,xp:m.xp,ups,honor:2};
 }
 const FIGHT_ENERGY=5;
-function fight(s,r){
+function fight(s,r,isMission=false){
   const d=derive(s);
   s.hp=d.maxHp;                       // todo duelo começa com a vida cheia
   const startHp=s.hp;let php=s.hp,rhp=r.hp;const log=[];
@@ -833,19 +888,23 @@ function fight(s,r){
   // duelos NÃO dão XP: só dinheiro e honra
   let cash=0,honor=0,ups=[];
   const minha=s.honor||0, dele=r.honor||10;
-  if(win){
+  if(win&&isMission){
+    cash=r.cash;honor=2;s.cash+=cash;s.honor=minha+honor;s.hp=Math.max(1,php);
+  }else if(win){
     cash=r.cash;
     // vencer alguém com MAIS honra rende honra extra
     honor=dele+(dele>minha?Math.round((dele-minha)*0.6)+5:5);
     s.cash+=cash;s.honor=minha+honor;
     s.defeated[r.id]=(s.defeated[r.id]||0)+1;s.hp=Math.max(1,php);
+  }else if(isMission){
+    s.hp=Math.max(1,php);
   }else{
     cash=Math.round(r.cash*.08);s.cash+=cash;
     // perder para alguém com MENOS honra custa honra extra
     honor=-(Math.round(dele/2)+(dele<minha?Math.round((minha-dele)*0.5)+5:0));
     s.honor=Math.max(0,minha+honor);s.hp=Math.max(1,php);
   }
-  return{win,startHp,log,cash,xp:0,honor,ups};
+  return{win,startHp,playerLevel:s.level,playerStats:d,playerOutfit:playerOutfit(),log,cash,xp:0,honor,ups};
 }
 // ================= ESTADO =================
 let game=null;
@@ -908,8 +967,24 @@ const upTxt=u=>u&&u.length?` ⭐ Subiu para o nível ${u[u.length-1]}! +${u.leng
 // ================= AÇÕES =================
 const A={
   tab(v){view=v;flash=null;if(v==='appearance')appearanceDraft={...game.appearance};render()},
-  mission(id){const r=doMission(game,MISSIONS.find(m=>m.id===id));save();
+  mission(id){const m=MISSIONS.find(m=>m.id===id),districtIndex=DISTRICTS.findIndex(d=>d.name===m?.district);
+    if(!m)return setMsg('Missão não encontrada.',false);
+    if(!chapterUnlocked(game,districtIndex))return setMsg('Este capítulo ainda está fechado.',false);
+    if(!missionSequenceUnlocked(game,m))return setMsg('Conclua a missão anterior para avançar na história.',false);
+    const r=doMission(game,m);if(r.ok)game.campaign.completedMissions[id]=true;save();
     r.ok?setMsg(`Missão concluída! +${fmt(r.cash)} ouro e +${r.xp} XP.`+upTxt(r.ups),true):setMsg(r.reason,false)},
+  challengeBoss(districtName){const index=DISTRICTS.findIndex(d=>d.name===districtName),district=DISTRICTS[index];
+    if(!district||!chapterUnlocked(game,index))return setMsg('Este capítulo ainda está fechado.',false);
+    if(!chapterMissions(district.name).every(m=>game.campaign.completedMissions[m.id]))
+      return setMsg('Conclua todas as missões do capítulo antes do confronto final.',false);
+    if(game.campaign.completedChapters[district.name])return setMsg('Este capítulo já foi concluído.',false);
+    const boss=RIVALS.find(r=>r.id===district.bossId);
+    const res=fight(game,boss,true);
+    if(res.win){
+      game.campaign.completedChapters[district.name]=true;
+      res.xp=district.bossXp;res.ups=gainXp(game,res.xp);
+    }
+    save();showFight(boss,res)},
   attack(id){const r=RIVALS.find(x=>x.id===id);
   
     if(!INF_ENERGY&&game.energy<FIGHT_ENERGY)return setMsg(`Lutar custa ${FIGHT_ENERGY} de energia.`,false);
@@ -1070,14 +1145,36 @@ function viewCreate(){
 }
 function viewMissions(){
   const d=derive(game);
-  return DISTRICTS.map(ds=>{const locked=game.level<ds.min;
-    return `<h2>📍 ${ds.name} ${locked?`<span class="dim" style="font-size:13px">(libera no nível ${ds.min})</span>`:''}</h2>`+
-    MISSIONS.filter(m=>m.district===ds.name).map(m=>{
-      const weak=d.defense<m.defense,noE=!INF_ENERGY&&game.energy<m.energy,lv=game.level<m.reqLevel,off=locked||lv||noE||weak;
-      return `<div class="row ${off?'off':''}"><div><b>${m.name}</b><div class="sub"><span>Nv ${m.reqLevel}</span>
-      <span class="gold">⚡ ${INF_ENERGY?'∞':m.energy+' energia'}</span><span class="${weak?'red':''}">Defesa exigida ${m.defense}${weak?' (insuficiente)':''}</span></div></div>
-      <div style="display:flex;gap:14px;align-items:center"><div style="text-align:right;font-size:13px"><div class="gold">${fmt(m.cashMin)}–${fmt(m.cashMax)} ouro</div><div class="blue">+${m.xp} XP</div><div class="green" style="font-size:11px">🎖 +2 honra</div></div>
-      <button class="btn" onclick="A.mission('${m.id}')" ${off?'disabled':''}>Fazer</button></div></div>`}).join('')}).join('');
+  return DISTRICTS.map((ds,districtIndex)=>{
+    const list=chapterMissions(ds.name),doneCount=list.filter(m=>game.campaign.completedMissions[m.id]).length;
+    const unlocked=chapterUnlocked(game,districtIndex),allMissionsDone=doneCount===list.length;
+    const chapterDone=!!game.campaign.completedChapters[ds.name],boss=RIVALS.find(r=>r.id===ds.bossId);
+    const prevDistrict=DISTRICTS[districtIndex-1];
+    const lockReason=game.level<ds.min?`Libera no nível ${ds.min}`:prevDistrict?`Conclua o capítulo ${prevDistrict.name}`:'';
+    const missions=list.map((m,index)=>{
+      const completed=!!game.campaign.completedMissions[m.id],previousDone=index===0||!!game.campaign.completedMissions[list[index-1].id];
+      const weak=d.defense<m.defense,noE=!INF_ENERGY&&game.energy<m.energy,lv=game.level<m.reqLevel;
+      const off=!unlocked||!previousDone||lv||noE||weak;
+      const status=completed?'✅ Concluída · repetível':!unlocked?`🔒 ${lockReason}`:!previousDone?'🔒 Aguarde a missão anterior':lv?`🔒 Nível ${m.reqLevel}`:weak?`⚠ Defesa ${m.defense} necessária`:'▶ Próxima missão';
+      return `<div class="row mission-row ${off?'off':''}"><div><b>${m.name}</b><span class="mission-status">${status}</span>
+        <div class="mission-story">${MISSION_STORIES[m.id]}</div><div class="sub"><span>Etapa ${index+1}/${list.length} · Nv ${m.reqLevel}</span>
+        <span class="gold">⚡ ${INF_ENERGY?'∞':m.energy+' energia'}</span><span class="${weak?'red':''}">Defesa exigida ${m.defense}</span></div></div>
+        <div style="display:flex;gap:14px;align-items:center"><div style="text-align:right;font-size:13px"><div class="gold">${fmt(m.cashMin)}–${fmt(m.cashMax)} ouro</div><div class="blue">+${m.xp} XP</div><div class="green" style="font-size:11px">🎖 +2 honra</div></div>
+        <button class="btn" onclick="A.mission('${m.id}')" ${off?'disabled':''}>${completed?'Repetir':'Fazer'}</button></div></div>`;
+    }).join('');
+    const bossCard=chapterDone
+      ?`<div class="boss-panel done"><h3>✅ Capítulo concluído</h3><p>${districtIndex<DISTRICTS.length-1?(game.level>=DISTRICTS[districtIndex+1].min?`Capítulo seguinte liberado: ${DISTRICTS[districtIndex+1].name}.`:`O caminho para ${DISTRICTS[districtIndex+1].name} abre no nível ${DISTRICTS[districtIndex+1].min}.`):'Você chegou ao topo da cidade.'}</p></div>`
+      :`<div class="boss-panel"><h3>⚔ Confronto final: ${boss.name}</h3>
+        <p>${unlocked&&allMissionsDone?`Derrote ${boss.name} para concluir o capítulo.`:unlocked?`Conclua as ${list.length} missões em sequência para liberar o confronto final.`:`🔒 ${lockReason}.`}</p>
+        <div class="sub"><span>Nv ${boss.level}</span><span>⚔ ${boss.attack}</span><span>🛡 ${boss.defense}</span><span>❤ ${boss.hp}</span>
+        <span class="blue">Recompensa: ${fmt(ds.bossXp)} XP + ${fmt(boss.cash)} ouro</span></div>
+        ${unlocked&&allMissionsDone?`<button class="btn red" style="margin-top:8px" onclick="A.challengeBoss('${ds.name}')">Enfrentar ${boss.name}</button>`:''}</div>`;
+    return `<section><div class="chapter-banner">
+      <div class="chapter-heading"><h2>Capítulo ${districtIndex+1} · ${ds.name}</h2><span class="tag">${doneCount}/${list.length} missões</span></div>
+      <p class="chapter-description">${unlocked?ds.intro:`🔒 ${lockReason}. ${ds.intro}`}</p>
+      <div class="chapter-track"><b style="width:${doneCount/list.length*100}%"></b></div></div>
+      ${missions}${bossCard}</section>`;
+  }).join('');
 }
 function viewRivals(){
   return `<p class="muted" style="margin-bottom:12px">Energia infinita liberada. Duelos não dão XP: valem ouro e honra.
@@ -1674,13 +1771,14 @@ function fpanel(side,name,lvl,hp,max,st,look,weaponId){
    <table class="fst">${st.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td></tr>`).join('')}</table></div>`;
 }
 function showFight(r,res){
-  const d=derive(game),maxP=d.maxHp,pWeaponId=game.equipped.weapon||'webley';
+  const d=res.playerStats||derive(game),maxP=d.maxHp,pWeaponId=game.equipped.weapon||'webley';
+  const playerLevel=res.playerLevel||game.level,playerLook=res.playerOutfit||playerOutfit();
   const rivalIndex=RIVALS.indexOf(r),rWeaponId=RIVAL_WEAPON_IDS[rivalIndex]||'mosin';
   const wp=(itemById(pWeaponId)||{name:'Punhos'}).name,rw=itemById(rWeaponId);
   const el=document.createElement('div');el.id='fight';
   el.innerHTML=`<div class="alley" id="alley">
     <div class="bld b1"></div><div class="bld b2"></div><div class="bld b3"></div><div class="lamp"></div><div class="fog"></div>
-    ${fpanel('p',game.name,game.level,res.startHp,maxP,[['Função',d.role.name],['Dano causado',`+${Math.round(d.roleDamage*100)}%`],['Dano recebido',`−${Math.round(d.damageReduction*100)}%`],['Ataque',d.attack],['Defesa',d.defense],['Sorte · crítico',d.crit+'%'],['Tenacidade · esquiva',d.dodge+'%'],['Arma',esc(wp)]],playerOutfit(),pWeaponId)}
+    ${fpanel('p',game.name,playerLevel,res.startHp,maxP,[['Função',d.role.name],['Dano causado',`+${Math.round(d.roleDamage*100)}%`],['Dano recebido',`−${Math.round(d.damageReduction*100)}%`],['Ataque',d.attack],['Defesa',d.defense],['Sorte · crítico',d.crit+'%'],['Tenacidade · esquiva',d.dodge+'%'],['Arma',esc(wp)]],playerLook,pWeaponId)}
     ${fpanel('r',r.name,r.level,r.hp,r.hp,[['Ataque',r.attack],['Defesa',r.defense],['Sorte · crítico','5%'],['Tenacidade · esquiva','3%'],['Arma',rw.name],['Título',r.title]],rivalOutfit(rivalIndex),rWeaponId)}
     <div class="flog" id="log"></div>
     <div class="turn" id="turn"></div>
@@ -1746,6 +1844,7 @@ function showFight(r,res){
     box.innerHTML=`<div class="ribbon ${res.win?'win':''}">${res.win?'Vitória':'Derrota'}</div>
      <div class="frow"><span>🪙</span><b>${res.cash>=0?'+':''}${fmt(res.cash)} ouro</b></div>
      <div class="frow"><span>🎖</span><b>${res.honor>=0?'+':''}${fmt(res.honor)} honra</b></div>
+     ${res.xp?`<div class="frow"><span>⭐</span><b>+${fmt(res.xp)} XP</b></div>`:''}
      ${res.ups.length?`<div class="green" style="font-size:13px;text-align:center">Subiu para o nível ${res.ups[res.ups.length-1]}!</div>`:''}`;
     const ok=document.createElement('button');ok.className='fok';ok.textContent='OK';ok.onclick=()=>{el.remove();render()};
     box.appendChild(ok);alley.appendChild(box);
