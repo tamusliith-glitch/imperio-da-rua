@@ -16,6 +16,7 @@
 - **Missões** são o único caminho de XP e de subida de nível. Dão ouro, XP e 2 de honra.
 - Campanha: 3 capítulos/bairros, cada um com 4 missões sequenciais e um chefe final. Missões concluídas podem ser repetidas; chefe vencido libera o capítulo seguinte junto com o requisito de nível. Chefes dão XP de campanha, ouro e 2 de honra; saves antigos migram para a sequência conforme o nível.
 - **Duelos** dão ouro e honra, **nunca XP**. Todo duelo começa com a vida cheia.
+- Equipamento de combate inclui arma, granada e drone. Cada granada tem 10% de chance por ataque do jogador de ativar uma vez no duelo, causando 20% do Ataque total; drones, raros na loja, têm 35% e causam 45%. Ativações não são usadas em missões de chefe.
 - Nível vai de **1 a 1000**, com 3 pontos de atributo por nível e 3 pontos disponíveis no nível inicial.
 
 ## Regras numéricas
@@ -30,9 +31,10 @@
 ## Equipamentos
 
 - 7 categorias: arma, capacete, colete, máscara de gás, granadas, coturnos, acessório.
-- 35 itens, incluindo as duas **lendárias**: Red 9 de Trincheira (1ª Guerra, nv 40) e PPSh-41 Dourada (2ª Guerra, nv 70).
+- 38 itens, incluindo as duas **lendárias** e três drones de combate: Red 9 de Trincheira (1ª Guerra, nv 40) e PPSh-41 Dourada (2ª Guerra, nv 70).
 - Cada item tem **crescimento por nível** (`g` no código): quanto mais alto o nível acima do exigido, melhores os status. Lendárias escalam mais rápido.
 - **Loja**: 6 vagas sorteadas entre todos os tipos, limitado a 2 do mesmo tipo por rodada. Botão de sortear **sem espera** (`INF_SHOP = true`). O prazo de 24 h continua no código, desligado.
+- Granadas aparecem como equipamento comum; drones recebem peso de sorteio reduzido (`shopWeight`) para serem bem mais raros.
 - Comprar manda o item **direto para o inventário** — não equipa sozinho.
 - **Equipar é por arrastar**: arrasta o item do inventário até o slot correspondente. Slot de categoria errada recusa.
 - Slots mostram o desenho do item (igual ao da loja) e o nome pequeno embaixo.
@@ -48,6 +50,7 @@
 
 - Turnos alternados, **2 segundos de espera** entre ataques (`ATTACK_DELAY = 2000`).
 - Cenário de batalha usa a imagem de tanques enviada pelo usuário, com prédios, poste e névoa em sobreposição. Dois painéis laterais com nome, nível, barra de vida, retrato e tabela de status.
+- A tela de criação usa `battle-front.png`; o interior do jogo usa fundo distinto `battle-tanks.png`, com painel translúcido.
 - Animação: braço sobe para mirar, clarão no cano, recuo, projétil cruzando a tela, impacto com sangue, esquiva com salto, crítico em dourado e tremor de tela.
 - Tela final com faixa Vitória/Derrota, ouro, honra e vida restante.
 - Botão **Pular** para acelerar a animação; música de marcha e efeitos com controle de volume 0–100 no topo.
@@ -55,7 +58,7 @@
 ## Som
 
 - Música original sintetizada pela **Web Audio API** após a primeira interação; inclui marcha instrumental em loop e efeitos de combate.
-- Volume controlado em 0–100; o botão do alto-falante silencia música e efeitos.
+- Música e efeitos/cliques têm volumes independentes de 0–100, persistidos em `localStorage`.
 
 ## Arte
 
@@ -75,7 +78,7 @@
 
 ## Pendências
 
-- Granadas explodirem na luta (arremesso + explosão + som), hoje só somam ataque.
+- Mais efeitos visuais e melhorias para as unidades de drone.
 - Melhorar a arte dos personagens, guiado por descrição escrita do usuário.
 - Balanceamento (preços, dano, XP, honra) ainda é um primeiro chute, sem teste de jogo longo.
 - Sem PvP real, gangues ou servidor — o rank usa rivais fictícios.

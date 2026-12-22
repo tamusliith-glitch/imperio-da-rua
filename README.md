@@ -26,7 +26,7 @@ Valem **ouro e honra**, nunca XP. Ganhar dá ouro e honra; perder tira honra e d
 - Vencer quem tem **mais** honra que você rende honra extra.
 - Perder para quem tem **menos** honra custa honra extra.
 
-Todo duelo **começa com a vida cheia**; não há regeneração passiva de vida. A luta é animada: o braço sobe para mirar, sai o clarão no cano e o projétil cruza a tela. São 2 segundos entre cada ataque, com crítico em dourado e esquiva. A música de marcha e os efeitos são sintetizados pelo navegador. O botão de som e o controle de volume (0–100) ficam no topo; a música começa após a primeira interação.
+Todo duelo **começa com a vida cheia**; não há regeneração passiva de vida. Granadas equipadas têm 10% de chance por ataque do jogador de explodir uma vez no duelo, causando 20% do Ataque total. Drones são mais raros na loja: têm 35% de chance por ataque de disparar uma vez no duelo, causando 45% do Ataque total. Música e efeitos/cliques têm controles de volume separados (0–100) no topo. A música começa após a primeira interação.
 
 ### Loja
 
@@ -50,7 +50,8 @@ Três listas lado a lado — **level, ouro e honra** — com oito rivais da cida
 | Capacetes | Brodie (1ª Guerra), Capacete de Aço M1, Capacete de Comando (lendário) |
 | Coletes | Algodão, Couro, Aço, à Prova de Balas, Balístico de Elite (lendário) |
 | Máscaras de gás | MK-1, M2A2, Máscara de Caveira |
-| Granadas | Mills, MK 2, Granada de Cabo |
+| Granadas | Mills, MK 2, Granada de Cabo; 10% de chance de ativar uma vez no duelo e causar 20% do Ataque |
+| Drones | Reconhecimento, Assalto, Veterano; bônus de status maiores, raros na loja, 35% de chance de ativar uma vez no duelo e causar 45% do Ataque |
 | Coturnos | Amarração, Trincheira, Paraquedista, Assaltos (lendário) |
 | Acessórios | Soco-inglês, Relógio de ouro, Charuto, Anel do Padrinho |
 
@@ -84,13 +85,14 @@ Cada um tem marca própria — cicatriz, olhos vermelhos, óculos escuros, másc
 ## Detalhes técnicos
 
 - HTML, CSS e JavaScript puros, sem dependências. Os dois fundos de batalha ficam em `assets/`.
+- A tela de criação e o interior do jogo usam fundos diferentes; a interface interna usa a imagem de tanques com camada escura para manter a leitura.
 - Personagens, armas e equipamentos usam ilustrações vetoriais SVG feitas em código, com uniformes, capacetes e silhuetas inspirados na 1ª e na 2ª Guerra.
 - O combate usa clarões, rastros de projéteis, faíscas e fumaça. A trilha e os efeitos são sintetizados pela Web Audio API, sem arquivos de áudio externos.
 - O progresso é salvo no `localStorage` do navegador. Se o estoque da loja estiver ausente ou vazio ao carregar, um novo estoque é gerado automaticamente.
 
 ## Próximos passos sugeridos
 
-- Granadas explodindo na luta, com arremesso e explosão.
+- Mais efeitos visuais e melhorias para as unidades de drone.
 - Mais uniformes, insígnias e cenários de batalha inspirados nas duas guerras.
 - Missões com tempo, gangues e PvP de verdade.
 - Ajuste fino do balanceamento (preços, dano e XP são um primeiro chute).

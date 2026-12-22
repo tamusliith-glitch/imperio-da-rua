@@ -209,6 +209,8 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .svtab.on{background:linear-gradient(#ca8a04,#a16207);border-color:#713f12;color:#1c1917}
 .svtab .ic{font-size:16px}
 .content{flex:1;background:#e8dcc4;border:3px solid #a8865a;border-radius:10px;padding:14px;color:#292524;min-height:420px}
+body.in-game{background-image:linear-gradient(#15130ec9,#15130ecc),url('assets/battle-tanks.png')}
+body.in-game .content{background:rgba(232,220,196,.94)}
 .content h2{color:#7f1d1d;margin:14px 0 8px}
 .content .row{background:#f7f1e0;border:2px solid #c9b28a;border-radius:8px}
 .content .btn{background:linear-gradient(#eab308,#ca8a04);color:#1c1917;border:2px solid #a16207}
@@ -572,10 +574,15 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .class-choice.selected{border:2px solid #e6ad42;background:#42251a;box-shadow:0 0 0 1px #e6ad4233}
 .class-choice b{display:block;color:#fbbf24;font-size:15px;margin-bottom:3px}
 .class-choice small{display:block;color:#d7c7ad;line-height:1.35}
-.sound-controls{display:flex;align-items:center;gap:6px}
-.sound-controls label{display:flex;align-items:center;gap:5px;color:#d6d3d1;font-size:11px;white-space:nowrap}
-.sound-controls input{width:76px;accent-color:#fbbf24}
-.sound-controls output{min-width:30px}
+.sound-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sound-controls label{display:flex;align-items:center;gap:4px;color:#d6d3d1;font-size:11px;white-space:nowrap}
+.sound-controls input{width:66px;accent-color:#fbbf24}
+.sound-controls output{min-width:28px}
+.sound-icon{font-size:14px}
+.header2 .sound-controls label{color:#57534e}
+.loadout-panel .slots.combat-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px}
+.support-effect{position:absolute;z-index:10;font-size:32px;filter:drop-shadow(0 3px 4px #000);pointer-events:none}
+.slot .slot-proc{font-size:9px;line-height:1.1;color:#7f1d1d}
 .spritebox .pxarm,.avatar2 .pxarm,.appearance-preview .pxarm{display:none}
 .pxsprite.player-custom .pxarm{top:137px}
 .appearance-preview .psp .pxwrap{transform:translateX(-50%) scale(.74)}
@@ -588,7 +595,7 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 <div id="app"></div>
 <script>
 // ================= DADOS =================
-const SAVE='imperio-da-rua-v3', MAX_LEVEL=1000, PTS_LEVEL=3, MAX_ENERGY=200, MAX_SLOTS=25, BASE_INVENTORY_SLOTS=10, INVENTORY_SLOT_COST=5000, SHOP_VERSION=2;
+const SAVE='imperio-da-rua-v3', MAX_LEVEL=1000, PTS_LEVEL=3, MAX_ENERGY=200, MAX_SLOTS=25, BASE_INVENTORY_SLOTS=10, INVENTORY_SLOT_COST=5000, SHOP_VERSION=3;
 const APPEARANCE_EDIT_COST=5000;
 const CLASS_ROLES=[
   {id:'soldado',name:'Soldado',damage:.10,reduction:.70,description:'Resistente na linha de frente.'},
@@ -684,8 +691,8 @@ const RIVALS=[
 ].map((a,i)=>({id:'r'+i,name:a[0],title:a[1],level:a[2],attack:a[3],defense:a[4],hp:a[5],cash:a[6],xp:a[7],honor:a[8]}));
 const SLOTS=[{id:'weapon',label:'Armas',ic:'🔫'},{id:'cap',label:'Capacetes',ic:'🪖'},
 {id:'armor',label:'Coletes',ic:'🦺'},{id:'mask',label:'Máscaras',ic:'😷'},
-{id:'nade',label:'Granadas',ic:'💣'},{id:'boots',label:'Coturnos',ic:'🥾'},{id:'acc',label:'Acessórios',ic:'💍'}];
-const EQUIP_SLOTS=['weapon','cap','armor','mask','nade','boots','acc'];
+{id:'nade',label:'Granadas',ic:'💣'},{id:'drone',label:'Drones',ic:'🛸'},{id:'boots',label:'Coturnos',ic:'🥾'},{id:'acc',label:'Acessórios',ic:'💍'}];
+const EQUIP_SLOTS=['weapon','cap','armor','mask','nade','drone','boots','acc'];
 // stat base do item + quanto ele cresce por nível acima do nível exigido
 const ITEMS=[
 // ===== ARMAS =====
@@ -732,9 +739,13 @@ const ITEMS=[
 {id:'mascara_m2',slot:'mask',name:'Máscara M2A2',era:'2ª Guerra',defense:13,hp:28,dodge:2,price:2600,reqLevel:9,g:[.6,4,.04]},
 {id:'mascara_caveira',slot:'mask',name:'Máscara de Caveira',era:'2ª Guerra',defense:20,hp:45,dodge:4,price:9000,reqLevel:16,g:[.9,7,.06]},
 // ===== GRANADAS =====
-{id:'gr_mills',slot:'nade',name:'Granada Mills',era:'1ª Guerra',attack:12,price:350,reqLevel:3,g:[.7,0,0]},
-{id:'gr_mk2',slot:'nade',name:'Granada MK 2',era:'2ª Guerra',attack:24,price:1500,reqLevel:8,g:[1.2,0,0]},
-{id:'gr_stick',slot:'nade',name:'Granada de Cabo',era:'2ª Guerra',attack:38,price:5200,reqLevel:14,g:[1.8,0,.03]},
+{id:'gr_mills',slot:'nade',name:'Granada Mills',era:'1ª Guerra',attack:12,activationChance:10,activationDamage:.20,price:350,reqLevel:3,g:[.7,0,0]},
+{id:'gr_mk2',slot:'nade',name:'Granada MK 2',era:'2ª Guerra',attack:24,activationChance:10,activationDamage:.20,price:1500,reqLevel:8,g:[1.2,0,0]},
+{id:'gr_stick',slot:'nade',name:'Granada de Cabo',era:'2ª Guerra',attack:38,activationChance:10,activationDamage:.20,price:5200,reqLevel:14,g:[1.8,0,.03]},
+// ===== DRONES DE COMBATE (raros na loja) =====
+{id:'drone_recon',slot:'drone',name:'Drone de Reconhecimento',era:'Equipamento tático',attack:48,defense:8,hp:25,dodge:2,activationChance:35,activationDamage:.45,shopWeight:.22,price:9500,reqLevel:6,g:[2.2,1.4,.02]},
+{id:'drone_assault',slot:'drone',name:'Drone de Assalto',era:'Equipamento tático',attack:92,defense:16,hp:55,crit:2,activationChance:35,activationDamage:.45,shopWeight:.22,price:32000,reqLevel:14,g:[3.8,2.4,.04]},
+{id:'drone_veteran',slot:'drone',name:'Drone Veterano',era:'Equipamento tático',attack:155,defense:28,hp:100,crit:4,dodge:3,activationChance:35,activationDamage:.45,shopWeight:.22,price:85000,reqLevel:24,g:[5.5,4,.06]},
 // ===== BOTAS =====
 {id:'bota_amarra',slot:'boots',name:'Bota de Amarração',defense:3,dodge:2,price:280,reqLevel:2,g:[.2,0,.03]},
 {id:'coturno_ww1',slot:'boots',name:'Coturno de Trincheira',era:'1ª Guerra',defense:7,hp:15,dodge:3,price:1400,reqLevel:6,g:[.4,3,.05]},
@@ -761,10 +772,13 @@ function stats(it,level){
     v.defense?`<span class="stat-chip blue" title="Defesa">🛡 Defesa +${v.defense}</span>`:'',
     v.hp?`<span class="stat-chip green" title="Vida máxima">❤ Vida +${v.hp}</span>`:'',
     v.crit?`<span class="stat-chip gold" title="Chance de crítico">🎯 Crítico +${v.crit}%</span>`:'',
-    v.dodge?`<span class="stat-chip teal" title="Chance de esquiva">💨 Esquiva +${v.dodge}%</span>`:''].join('');
+    v.dodge?`<span class="stat-chip teal" title="Chance de esquiva">💨 Esquiva +${v.dodge}%</span>`:'',
+    it.activationChance?`<span class="stat-chip gold" title="Chance de ativação uma vez por duelo">⚡ ${it.activationChance}% de ativação · ${Math.round(it.activationDamage*100)}% do ataque</span>`:''].join('');
 }
 const itemById=id=>ITEMS.find(i=>i.id===id);
 function normalizeInventory(s){
+  s.equipped=s.equipped||{};
+  if(!Object.prototype.hasOwnProperty.call(s.equipped,'drone'))s.equipped.drone=null;
   const equipped=new Set(EQUIP_SLOTS.map(slot=>s.equipped&&s.equipped[slot]).filter(Boolean));
   s.inventory=[...new Set((Array.isArray(s.inventory)?s.inventory:[]).filter(id=>itemById(id)&&!equipped.has(id)))];
   const savedSlots=Number.isInteger(s.inventorySlots)?s.inventorySlots:BASE_INVENTORY_SLOTS;
@@ -787,14 +801,16 @@ function rollStock(level){
   // Mantém duas armas na vitrine e varia os demais equipamentos.
   const embaralha=arr=>arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
   const weapons=embaralha(pool.filter(i=>i.slot==='weapon'));
-  const gear=embaralha(pool.filter(i=>i.slot!=='weapon'));
+  const gear=embaralha(pool.filter(i=>i.slot!=='weapon').map(item=>({...item,_weight:item.shopWeight||1})));
   for(const it of weapons.slice(0,2)){out.push(it.id);usados.add(it.id)}
   const slotsUsados=new Map();
-  for(const it of gear){
-    if(out.length>=SHOP_SLOTS)break;
-    const n=slotsUsados.get(it.slot)||0;
-    if(n>=2)continue;
-    out.push(it.id);usados.add(it.id);slotsUsados.set(it.slot,n+1);
+  while(out.length<SHOP_SLOTS){
+    const candidates=gear.filter(it=>!usados.has(it.id)&&(slotsUsados.get(it.slot)||0)<2);
+    if(!candidates.length)break;
+    const total=candidates.reduce((sum,it)=>sum+it._weight,0);
+    let roll=Math.random()*total;
+    const it=candidates.find(item=>(roll-=item._weight)<=0)||candidates[candidates.length-1];
+    out.push(it.id);usados.add(it.id);slotsUsados.set(it.slot,(slotsUsados.get(it.slot)||0)+1);
   }
   // completa se faltar
   for(const it of embaralha(pool)){if(out.length>=SHOP_SLOTS)break;if(!usados.has(it.id)){out.push(it.id);usados.add(it.id)}}
@@ -842,7 +858,7 @@ function derive(s){
 function createGame(name,attrs,profile={country:'BR',birthDate:'',appearance:defaultAppearance(),role:'soldado'}){
   const s={name:name.trim(),country:profile.country,birthDate:profile.birthDate||'',appearance:{...profile.appearance},role:roleById(profile.role).id,
     level:1,xp:0,cash:200,honor:0,points:3,attrs:{...attrs},inventory:[],inventorySlots:BASE_INVENTORY_SLOTS,
-    equipped:{weapon:'webley',cap:null,armor:null,mask:null,nade:null,boots:null,acc:null},defeated:{},
+    equipped:{weapon:'webley',cap:null,armor:null,mask:null,nade:null,drone:null,boots:null,acc:null},defeated:{},
     campaign:{completedMissions:{},completedChapters:{}},lastTick:Date.now(),shopAt:0,stock:[]};
   const d=derive(s);s.hp=d.maxHp;s.energy=Math.min(100,d.maxEnergy);
   refreshShop(s,true);return s;
@@ -882,16 +898,34 @@ function fight(s,r,isMission=false){
   const d=derive(s);
   s.hp=d.maxHp;                       // todo duelo começa com a vida cheia
   const startHp=s.hp;let php=s.hp,rhp=r.hp;const log=[];
+  const usedSupport={nade:false,drone:false};
+  const activateSupport=()=>{
+    const support=[];
+    for(const slot of ['nade','drone']){
+      const it=itemById(s.equipped[slot]);
+      if(isMission||!it?.activationChance||usedSupport[slot]||rhp<=0)continue;
+      if(Math.random()*100>=it.activationChance)continue;
+      usedSupport[slot]=true;
+      const dmg=Math.max(1,Math.round(d.attack*it.activationDamage));
+      rhp=Math.max(0,rhp-dmg);
+      support.push({slot,name:it.name,dmg,rhp,activationDamage:it.activationDamage});
+    }
+    return support;
+  };
   const hitDmg=(atk,def)=>Math.max(1,Math.round(atk*(.85+Math.random()*.3)-def*.5));
   for(let t=0;t<40&&php>0&&rhp>0;t++){
     const pl=t%2===0;
     const atk=pl?d.attack:r.attack, def=pl?r.defense:d.defense;
     const dodge=pl?3:d.dodge, crit=pl?d.crit:5;
-    if(Math.random()*100<dodge){log.push({actor:pl?'player':'rival',dodge:true,dmg:0});continue}
+    if(Math.random()*100<dodge){
+      const support=pl?activateSupport():[];
+      log.push({actor:pl?'player':'rival',dodge:true,dmg:0,php,rhp,support});continue;
+    }
     let dmg=hitDmg(atk,def);const c=Math.random()*100<crit;if(c)dmg=Math.round(dmg*1.7);
     dmg=Math.max(1,Math.round(dmg*(pl?1+d.roleDamage:1-d.damageReduction)));
     if(pl)rhp=Math.max(0,rhp-dmg);else php=Math.max(0,php-dmg);
-    log.push({actor:pl?'player':'rival',dmg,crit:c,php,rhp});
+    const hitHp=rhp,hitPlayerHp=php,support=pl?activateSupport():[];
+    log.push({actor:pl?'player':'rival',dmg,crit:c,php,rhp,hitHp,hitPlayerHp,support});
   }
   const win=rhp<=0||(php>0&&rhp/r.hp<php/d.maxHp);
   if(!INF_ENERGY)s.energy-=FIGHT_ENERGY;
@@ -1042,8 +1076,8 @@ const A={
   renew(){if(!canRefresh(game))return setMsg('A loja só renova depois do prazo.',false);
     const antes=game.stock.length;refreshShop(game,true);save();
     setMsg(`Loja renovada! ${antes} itens foram trocados por um estoque novo.`,true)},
-  som(){MUDO=!MUDO;setAudioLevel();if(!MUDO)audio();render()},
-  volume(v){VOLUME=Math.max(0,Math.min(100,Number(v)||0));setAudioLevel();if(!MUDO&&VOLUME>0)audio();const out=document.getElementById('volOut');if(out)out.value=`${VOLUME}%`},
+  musicVolume(v){MUSIC_VOLUME=Math.max(0,Math.min(100,Number(v)||0));saveSoundSettings();setAudioLevel();if(MUSIC_VOLUME>0)audio();const out=document.getElementById('musicVolOut');if(out)out.value=`${MUSIC_VOLUME}%`},
+  effectVolume(v){EFFECT_VOLUME=Math.max(0,Math.min(100,Number(v)||0));saveSoundSettings();setAudioLevel();if(EFFECT_VOLUME>0)audio();const out=document.getElementById('effectVolOut');if(out)out.value=`${EFFECT_VOLUME}%`},
   reset(){if(confirm('Começar um novo jogo? Seu progresso será apagado.')){localStorage.removeItem(SAVE);game=null;render()}},
   cName(v){create.name=v;document.getElementById('startBtn').disabled=!canStart()},
   cProfile(k,v){if(k==='birthDate'){create.birth.day=v.day;create.birth.month=v.month;create.birth.year=v.year}else create[k]=v;render()},
@@ -1206,7 +1240,7 @@ function viewShop(){
   const ready=canRefresh(game);
   return `<div class="shophead">
     <div><b style="color:#7f1d1d;font-size:16px">Loja de equipamento de combate</b>
-      <div class="dim" style="font-size:12px">6 vagas: 2 armas e 4 equipamentos variados. Sorteie quantas vezes quiser.</div></div>
+      <div class="dim" style="font-size:12px">6 vagas: 2 armas e 4 equipamentos variados. Granadas aparecem com frequência; drones são raros.</div></div>
     <button class="btn ${ready?'':'ghost'}" onclick="A.renew()" ${ready?'':'disabled'}>
       🔄 Sortear novamente</button>
   </div>
@@ -1216,7 +1250,7 @@ function viewShop(){
     return `<div class="sitem ${it.legend?'legend':''} ${eq?'eq':''}">
       <div class="sart">${it.slot==='weapon'?gunHTML(it):gearHTML(it)}</div>
       <div class="sname">${it.name}</div>
-      <div class="sub" style="justify-content:center;font-size:11px"><span>${sl.ic} ${sl.label}</span>${it.era?`<span>${it.era}</span>`:''}</div>
+      <div class="sub" style="justify-content:center;font-size:11px"><span>${sl.ic} ${sl.label}</span>${it.shopWeight?'<span class="tag">Raro</span>':''}${it.era?`<span>${it.era}</span>`:''}</div>
       <div class="sstats">${stats(it,game.level)}<span>Nv ${it.reqLevel}</span></div>
       <div class="sprice">🪙 ${fmt(it.price)} ouro</div>
       ${own?`<button class="btn blue" onclick="A.equip('${it.id}')" ${eq||lk?'disabled':''}>${eq?'Equipado ✓':'Equipar'}</button>`
@@ -1259,7 +1293,7 @@ function viewChar(){
 function viewEquip(){
   const d=derive(game),slots=[
     {id:'weapon',ic:'🔫',label:'Arma'},{id:'cap',ic:'🪖',label:'Capacete'},{id:'armor',ic:'🦺',label:'Colete'},
-    {id:'mask',ic:'😷',label:'Máscara'},{id:'nade',ic:'💣',label:'Granadas'},{id:'boots',ic:'🥾',label:'Coturnos'},
+    {id:'mask',ic:'😷',label:'Máscara'},{id:'nade',ic:'💣',label:'Granadas'},{id:'drone',ic:'🛸',label:'Drone'},{id:'boots',ic:'🥾',label:'Coturnos'},
     {id:'acc',ic:'💍',label:'Acessório'}];
   const cells=Array.from({length:MAX_SLOTS},(_,i)=>{
     if(i>=game.inventorySlots){
@@ -1278,11 +1312,11 @@ function viewEquip(){
   const renderSlots=list=>list.map(s=>{const it=itemById(game.equipped[s.id]);
     return `<div class="slot ${it?'has':''}" ondragover="A.dragOver(event)" ondragleave="A.dragLeave(event)" ondrop="A.drop(event,'${s.id}')"
       ${it?`draggable="true" ondragstart="A.dragStart(event,'${it.id}','equipment')" ondragend="A.dragEnd(event)" onclick="A.unequip('${s.id}')" title="${it.name} — arraste para guardar no inventário"`:''}>
-      ${it?`<div class="cart">${it.slot==='weapon'?gunHTML(it):gearHTML(it)}</div><span class="sn">${it.name}</span>`
+      ${it?`<div class="cart">${it.slot==='weapon'?gunHTML(it):gearHTML(it)}</div><span class="sn">${it.name}</span>${it.activationChance?`<span class="slot-proc">${it.activationChance}% chance · ${Math.round(it.activationDamage*100)}% Ataque</span>`:''}`
            :`<span class="sic">${s.ic}</span><span class="sl">${s.label}</span>`}</div>`;
   }).join('');
-  const equipmentSlots=slots.filter(s=>s.id!=='weapon'&&s.id!=='nade');
-  const combatSlots=slots.filter(s=>s.id==='weapon'||s.id==='nade');
+  const equipmentSlots=slots.filter(s=>!['weapon','nade','drone'].includes(s.id));
+  const combatSlots=slots.filter(s=>['weapon','nade','drone'].includes(s.id));
   return `<div class="interface-layout">
    <div class="interface-left">
     <div class="pcard player-overview">
@@ -1317,7 +1351,7 @@ function viewEquip(){
     <div class="pcard loadout-panel">
       <h2>Equipamento de combate</h2>
       <p class="dim loadout-note">Arraste os itens de volta para um espaço livre ou clique para guardar.</p>
-      <div class="loadout-group"><h3>Armas e explosivos</h3><div class="slots combat-grid">${renderSlots(combatSlots)}</div></div>
+      <div class="loadout-group"><h3>Armas, granadas e drones</h3><div class="slots combat-grid">${renderSlots(combatSlots)}</div></div>
       <div class="gpreview loadout-preview">${w?gunHTML(w):'<span class="dim">Nenhuma arma equipada</span>'}
         ${w?`<div class="gn">${w.name} ${w.legend?'<span class="tag leg">LENDÁRIA</span>':''}</div>
           <div class="sub">${stats(w)} ${w.crit?`<span class="gold">🎯 +${w.crit}% crítico</span>`:''}</div>`:''}</div>
@@ -1359,6 +1393,7 @@ function viewAppearance(){
 }
 function render(){
   const app=document.getElementById('app');
+  document.body.classList.toggle('in-game',!!game);
   if(!game){app.innerHTML=viewCreate();return}
   app.innerHTML=`<header id="hdr"></header>
   <div class="shell">
@@ -1456,6 +1491,7 @@ const GEARART={
   armor:{color:'#4a5240',color2:'#333a2c',shape:'vest'},
   mask:{color:'#3f3f46',color2:'#57534e',shape:'mask'},
   nade:{color:'#4d7c0f',color2:'#365314',shape:'nade'},
+  drone:{color:'#64748b',color2:'#93c5fd',shape:'drone'},
   boots:{color:'#292524',color2:'#44403c',shape:'boots'},
   acc:{color:'#a16207',color2:'#d4af37',shape:'ring'}
 };
@@ -1467,6 +1503,7 @@ function gearHTML(item){
     vest:`<path d="M19 8 27 5h10l8 3 8 13-7 7-3-7v34H21V26l-3 2-7-7z" fill="${c}" stroke="${c2}" stroke-width="4" stroke-linejoin="round"/><path d="M27 8 32 17l5-9M22 30h20M25 35v14m14-14v14" fill="none" stroke="#d6c6a0" stroke-width="2"/><path d="M18 22h7v11h-7zm21 0h7v11h-7z" fill="${c2}"/>`,
     mask:`<path d="M13 17q19-15 38 0v19q-4 17-19 20Q17 51 13 36z" fill="${c}" stroke="${c2}" stroke-width="4"/><path d="M17 25h11v8H17zm19 0h11v8H36z" fill="#161b1c" stroke="#c9c4ae" stroke-width="2"/><path d="M25 39h14v8H25z" fill="${c2}" stroke="#161b1c" stroke-width="2"/><path d="M8 24h6m38 0h6" stroke="#c9c4ae" stroke-width="3"/>`,
     nade:`<path d="M23 15h18l5 8v22q-9 13-28 0V23z" fill="${c}" stroke="${c2}" stroke-width="4"/><path d="M25 10h14v8H25zM29 5h7v6h-7z" fill="#37352d" stroke="#b6ad91" stroke-width="2"/><path d="M25 24v20m7-21v24m7-24v20" stroke="#1b2018" stroke-width="2"/><path d="m43 12 9 7" stroke="#d8c99e" stroke-width="3"/>`,
+    drone:`<path d="M19 29 9 18m37 11 10-11M18 39 8 50m38-11 10 11" fill="none" stroke="${c2}" stroke-width="4"/><circle cx="8" cy="17" r="6" fill="${c}" stroke="${c2}" stroke-width="3"/><circle cx="56" cy="17" r="6" fill="${c}" stroke="${c2}" stroke-width="3"/><circle cx="8" cy="51" r="6" fill="${c}" stroke="${c2}" stroke-width="3"/><circle cx="56" cy="51" r="6" fill="${c}" stroke="${c2}" stroke-width="3"/><path d="m24 24 16 0 8 11-8 12H24l-8-12z" fill="${c}" stroke="${c2}" stroke-width="4"/><circle cx="32" cy="36" r="5" fill="#fbbf24" stroke="#fff1b8" stroke-width="2"/>`,
     boots:`<path d="M12 9h15v25l8 8v8H9v-9l5-8zM37 9h15v25l5 8v8H34v-9l5-8z" fill="${c}" stroke="${c2}" stroke-width="4" stroke-linejoin="round"/><path d="M13 39h14m10 0h14M14 18h12m12 0h12" stroke="#c7b99b" stroke-width="2"/><path d="M10 50h26m-3 0h24" stroke="#111" stroke-width="4"/>`,
     ring:`<circle cx="32" cy="36" r="17" fill="none" stroke="${c}" stroke-width="8"/><path d="m32 5 10 10-10 10-10-10z" fill="${c2}" stroke="#f8e6a0" stroke-width="3"/><path d="M27 15h10" stroke="#fff8" stroke-width="2"/>`
   }[g.shape];
@@ -1700,21 +1737,36 @@ function playerOutfit(){
 function rivalOutfit(i){return i<4?OUTFITS.ww1:i<6?OUTFITS.ww2:OUTFITS.boss}
 
 // ================= SOM (gerado no navegador, sem arquivo de áudio) =================
-let AC=null, MASTER=null, MUDO=false, VOLUME=35, MUSIC_TIMER=null, MUSIC_STARTED=false;
+const SOUND_SETTINGS='imperio-audio-v1';
+let AC=null, MUSIC_GAIN=null, EFFECTS_GAIN=null, MUSIC_VOLUME=35, EFFECT_VOLUME=100, MUSIC_TIMER=null, MUSIC_STARTED=false;
+try{
+  const saved=JSON.parse(localStorage.getItem(SOUND_SETTINGS)||'null');
+  if(Number.isFinite(saved?.music))MUSIC_VOLUME=Math.max(0,Math.min(100,saved.music));
+  if(Number.isFinite(saved?.effects))EFFECT_VOLUME=Math.max(0,Math.min(100,saved.effects));
+}catch(error){console.warn('Não foi possível carregar as preferências de áudio.',error)}
+function saveSoundSettings(){
+  localStorage.setItem(SOUND_SETTINGS,JSON.stringify({music:MUSIC_VOLUME,effects:EFFECT_VOLUME}));
+}
 function setAudioLevel(){
-  if(MASTER&&AC)MASTER.gain.setTargetAtTime(MUDO?0:VOLUME/100,AC.currentTime,.04);
-  if(MUDO||VOLUME===0){clearTimeout(MUSIC_TIMER);MUSIC_TIMER=null;MUSIC_STARTED=false}
+  if(AC){
+    const now=AC.currentTime;
+    MUSIC_GAIN.gain.cancelScheduledValues(now);MUSIC_GAIN.gain.setValueAtTime(MUSIC_VOLUME/100,now);
+    EFFECTS_GAIN.gain.cancelScheduledValues(now);EFFECTS_GAIN.gain.setValueAtTime(EFFECT_VOLUME/100,now);
+  }
+  if(MUSIC_VOLUME===0){clearTimeout(MUSIC_TIMER);MUSIC_TIMER=null;MUSIC_STARTED=false}
 }
 function audio(){
   try{
     if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
-      MASTER=AC.createGain();MASTER.gain.value=MUDO?0:VOLUME/100;MASTER.connect(AC.destination)}
+      MUSIC_GAIN=AC.createGain();EFFECTS_GAIN=AC.createGain();
+      MUSIC_GAIN.connect(AC.destination);EFFECTS_GAIN.connect(AC.destination);setAudioLevel()}
     if(AC.state==='suspended')AC.resume();
-    if(!MUDO&&VOLUME>0&&!MUSIC_STARTED)startMusic(AC);
+    if(MUSIC_VOLUME>0&&!MUSIC_STARTED)startMusic(AC);
     return AC;
   }catch(e){return null}
 }
-function audioOutput(ac){return MASTER||ac.destination}
+function audioOutput(ac,channel='effects'){return channel==='music'?MUSIC_GAIN: EFFECTS_GAIN||ac.destination}
+const effectsEnabled=()=>EFFECT_VOLUME>0;
 // ruído branco curto, usado como base do tiro
 function noiseBuf(ac,dur){
   const n=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
@@ -1726,16 +1778,16 @@ function musicTone(ac,freq,time,duration,level,type='triangle'){
   osc.type=type;osc.frequency.value=freq;
   gain.gain.setValueAtTime(.0001,time);gain.gain.exponentialRampToValueAtTime(level,time+.035);
   gain.gain.exponentialRampToValueAtTime(.001,time+duration);
-  osc.connect(gain);gain.connect(audioOutput(ac));osc.start(time);osc.stop(time+duration+.02);
+  osc.connect(gain);gain.connect(audioOutput(ac,'music'));osc.start(time);osc.stop(time+duration+.02);
 }
 function startMusic(ac){
-  if(MUSIC_STARTED||MUDO||VOLUME===0)return;
+  if(MUSIC_STARTED||MUSIC_VOLUME===0)return;
   MUSIC_STARTED=true;
   const beat=60/88,melody=[293.66,349.23,392,440,392,349.23,293.66,261.63,293.66,349.23,392,523.25,440,392,349.23,293.66];
   const chords=[[73.42,110,146.83],[65.41,98,130.81],[87.31,130.81,174.61],[73.42,110,146.83]];
   let step=0;
   const tick=()=>{
-    if(AC!==ac||MUDO||VOLUME===0){MUSIC_STARTED=false;return}
+    if(AC!==ac||MUSIC_VOLUME===0){MUSIC_STARTED=false;return}
     const t=ac.currentTime+.04,bar=Math.floor(step/16)%chords.length,place=step%16;
     if(place===0)chords[bar].forEach(freq=>musicTone(ac,freq,t,beat*7.8,.025,'sine'));
     if(place%2===0)musicTone(ac,melody[Math.floor(place/2)],t,beat*.82,.045,'triangle');
@@ -1743,12 +1795,12 @@ function startMusic(ac){
       const drum=ac.createOscillator(),gain=ac.createGain();
       drum.type='sine';drum.frequency.setValueAtTime(105,t);drum.frequency.exponentialRampToValueAtTime(48,t+.16);
       gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.11,t+.012);gain.gain.exponentialRampToValueAtTime(.001,t+.18);
-      drum.connect(gain);gain.connect(audioOutput(ac));drum.start(t);drum.stop(t+.2);
+      drum.connect(gain);gain.connect(audioOutput(ac,'music'));drum.start(t);drum.stop(t+.2);
     }else if(place%4===2){
       const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
       src.buffer=noiseBuf(ac,.12);filter.type='lowpass';filter.frequency.value=1200;
       gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.035,t+.008);gain.gain.exponentialRampToValueAtTime(.001,t+.12);
-      src.connect(filter);filter.connect(gain);gain.connect(audioOutput(ac));src.start(t);src.stop(t+.13);
+      src.connect(filter);filter.connect(gain);gain.connect(audioOutput(ac,'music'));src.start(t);src.stop(t+.13);
     }
     step=(step+1)%64;MUSIC_TIMER=setTimeout(tick,beat*500);
   };
@@ -1767,7 +1819,7 @@ const SHOT_PROFILES={
 };
 // Camadas de ruído, impacto grave e eco variam conforme a arma equipada.
 function shot(type,weaponId='webley'){
-  if(MUDO)return;const ac=audio();if(!ac)return;
+  if(!effectsEnabled())return;const ac=audio();if(!ac)return;
   const [crack,body,duration,echoDelay,baseVol]=SHOT_PROFILES[weaponId]||SHOT_PROFILES.webley;
   const t=ac.currentTime,critical=type==='crit',vol=baseVol*(critical?1.18:1);
   const src=ac.createBufferSource();src.buffer=noiseBuf(ac,duration);
@@ -1791,7 +1843,7 @@ function shot(type,weaponId='webley'){
 }
 // impacto no alvo
 function hit(){
-  if(MUDO)return;const ac=audio();if(!ac)return;
+  if(!effectsEnabled())return;const ac=audio();if(!ac)return;
   const t=ac.currentTime,src=ac.createBufferSource();src.buffer=noiseBuf(ac,.12);
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;
   const g=ac.createGain();g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);
@@ -1799,7 +1851,7 @@ function hit(){
 }
 // acerto de raspão (esquiva)
 function swish(){
-  if(MUDO)return;const ac=audio();if(!ac)return;
+  if(!effectsEnabled())return;const ac=audio();if(!ac)return;
   const t=ac.currentTime,src=ac.createBufferSource();src.buffer=noiseBuf(ac,.2);
   const bp=ac.createBiquadFilter();bp.type='highpass';bp.frequency.setValueAtTime(900,t);
   bp.frequency.exponentialRampToValueAtTime(3000,t+.2);
@@ -1808,7 +1860,7 @@ function swish(){
 }
 // fanfarra curta de vitória / som grave de derrota
 function fanfare(win){
-  if(MUDO)return;const ac=audio();if(!ac)return;
+  if(!effectsEnabled())return;const ac=audio();if(!ac)return;
   const notas=win?[523,659,784,1047]:[330,262,196],t0=ac.currentTime;
   notas.forEach((f,i)=>{const t=t0+i*.16,o=ac.createOscillator(),g=ac.createGain();
     o.type=win?'triangle':'sawtooth';o.frequency.value=f;
@@ -1816,8 +1868,22 @@ function fanfare(win){
     g.gain.exponentialRampToValueAtTime(.001,t+.3);
     o.connect(g);g.connect(audioOutput(ac));o.start(t);o.stop(t+.32)});
 }
-// botão de som no topo
-function somBtn(){return `<div class="sound-controls"><button class="btn ghost" id="sndBtn" title="${MUDO?'Ligar':'Desligar'} música e efeitos" aria-label="${MUDO?'Ligar':'Desligar'} música e efeitos" onclick="A.som()">${MUDO?'🔇':'🔊'}</button><label for="volSlider">Volume <input id="volSlider" type="range" min="0" max="100" value="${VOLUME}" aria-label="Volume do jogo" oninput="A.volume(this.value)"><output id="volOut">${VOLUME}%</output></label></div>`}
+function effectTone(freq,duration,level){
+  if(!effectsEnabled())return;
+  const ac=audio();if(!ac)return;
+  const t=ac.currentTime,osc=ac.createOscillator(),gain=ac.createGain();
+  osc.type='triangle';osc.frequency.value=freq;
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(level,t+.006);
+  gain.gain.exponentialRampToValueAtTime(.001,t+duration);
+  osc.connect(gain);gain.connect(audioOutput(ac));osc.start(t);osc.stop(t+duration+.02);
+}
+function uiClick(){effectTone(740,.055,.045)}
+function explosionSound(){effectTone(78,.42,.3)}
+function droneSound(){effectTone(980,.2,.11)}
+function somBtn(){return `<div class="sound-controls">
+  <label title="Volume da música" for="musicVol"><span class="sound-icon" aria-hidden="true">🎵</span><input id="musicVol" type="range" min="0" max="100" value="${MUSIC_VOLUME}" aria-label="Volume da música" oninput="A.musicVolume(this.value)"><output id="musicVolOut">${MUSIC_VOLUME}%</output></label>
+  <label title="Volume dos efeitos e cliques" for="effectVol"><span class="sound-icon" aria-hidden="true">🔊</span><input id="effectVol" type="range" min="0" max="100" value="${EFFECT_VOLUME}" aria-label="Volume dos sons do jogo" oninput="A.effectVolume(this.value)"><output id="effectVolOut">${EFFECT_VOLUME}%</output></label>
+  </div>`}
 
 // ================= CENA DE COMBATE =================
 const ATTACK_DELAY=2000; // 2 segundos entre cada ataque
@@ -1852,6 +1918,20 @@ function showFight(r,res){
   const rel=n=>{const a=alley.getBoundingClientRect(),b=n.getBoundingClientRect();return{x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2}};
   const pop=(w,txt,cls)=>{const port=el.querySelector('#port-'+w),c=rel(port);const p=document.createElement('div');
     p.className='fpop '+(cls||'');p.textContent=txt;p.style.left=c.x+'px';p.style.top=(c.y-40)+'px';alley.appendChild(p);setTimeout(()=>p.remove(),1200)};
+  const supportEffects=(support,index=0)=>{
+    if(index>=support.length)return;
+    const item=support[index],origin=rel(el.querySelector('#mz-p')),target=rel(el.querySelector('#port-r'));
+    const effect=document.createElement('div');effect.className='support-effect';
+    effect.textContent=item.slot==='nade'?'💣':'🛸';effect.style.left=origin.x+'px';effect.style.top=origin.y+'px';alley.appendChild(effect);
+    effect.animate([{left:origin.x+'px',top:origin.y+'px',transform:'scale(.7)'},{left:target.x+'px',top:target.y+'px',transform:'scale(1.2)'}],
+      {duration:skip?80:360,easing:'ease-in'}).onfinish=()=>{
+        effect.remove();item.slot==='nade'?explosionSound():droneSound();
+        impactFX('r',true);pop('r',`-${fmt(item.dmg)} · ${item.name}`,item.slot==='nade'?'cr':'');
+        setHp('r',item.rhp,r.hp);
+        line(`${item.slot==='nade'?'💥':'🛸'} ${esc(item.name)} ativado! <b>-${fmt(item.dmg)} de dano</b> (bônus de ${Math.round(item.activationDamage*100)}% do Ataque).`,'gold');
+        setTimeout(()=>supportEffects(support,index+1),skip?0:160);
+      };
+  };
   const impactFX=(w,critical=false)=>{
     const port=el.querySelector('#port-'+w),burst=document.createElement('div');
     burst.className='impact-burst'+(critical?' crit':'');
@@ -1881,13 +1961,15 @@ function showFight(r,res){
       b.animate([{left:a.x+'px',top:a.y+'px',transform:`rotate(${ang}deg)`},{left:t.x+'px',top:t.y+'px',transform:`rotate(${ang}deg)`}],{duration:skip?60:380,easing:'linear'})
        .onfinish=()=>{b.remove();spriteS.classList.remove('aim');
         if(L.dodge){swish();spriteT.classList.add('dodge');setTimeout(()=>spriteT.classList.remove('dodge'),450);pop(tg,'ESQUIVOU!','dg');
-          line(pl?`💨 ${r.name} esquivou do seu tiro!`:`💨 Você esquivou do tiro de ${r.name}!`,'blue');return}
+          line(pl?`💨 ${r.name} esquivou do seu tiro!`:`💨 Você esquivou do tiro de ${r.name}!`,'blue');
+          if(pl&&L.support?.length)supportEffects(L.support);return}
         spriteT.classList.add('hurt');setTimeout(()=>spriteT.classList.remove('hurt'),400);hit();
         if(L.crit){alley.classList.add('shake');setTimeout(()=>alley.classList.remove('shake'),300)}
         impactFX(tg,L.crit);pop(tg,(L.crit?'CRÍTICO! ':'')+'-'+fmt(L.dmg),L.crit?'cr':'');
-        if(pl)setHp('r',L.rhp,r.hp);else setHp('p',L.php,maxP);
+        if(pl)setHp('r',L.hitHp??L.rhp,r.hp);else setHp('p',L.hitPlayerHp??L.php,maxP);
         line(pl?`🔫 Você acertou ${r.name}: <b>${fmt(L.dmg)}</b> de dano${L.crit?' <span class="gold">CRÍTICO!</span>':''}`
-               :`🩸 ${r.name} te acertou: <b>${fmt(L.dmg)}</b> de dano${L.crit?' <span class="gold">CRÍTICO!</span>':''}`,pl?'':'red')};
+               :`🩸 ${r.name} te acertou: <b>${fmt(L.dmg)}</b> de dano${L.crit?' <span class="gold">CRÍTICO!</span>':''}`,pl?'':'red');
+        if(pl&&L.support?.length)supportEffects(L.support)};
     },skip?0:350);
   }
   function step(){
@@ -1914,9 +1996,13 @@ function showFight(r,res){
   line(`⚔ A luta contra ${r.name} começou!`,'gold');timer=setTimeout(step,1000);
 }
 let audioGestureHandled=false;
-function unlockAudio(){if(audioGestureHandled)return;audioGestureHandled=true;if(!MUDO)audio()}
+function unlockAudio(){if(audioGestureHandled)return;audioGestureHandled=true;if(MUSIC_VOLUME>0||EFFECT_VOLUME>0)audio()}
 document.addEventListener('pointerdown',unlockAudio,{once:true});
 document.addEventListener('keydown',unlockAudio,{once:true});
+document.addEventListener('click',event=>{
+  const control=event.target.closest('button,[role="button"]');
+  if(control&&!control.disabled&&!control.closest('.sound-controls'))uiClick();
+});
 render();
 </script>
 </body>
