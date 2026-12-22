@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#150f0b;color:#f5f5f4;font-family:Segoe UI,Arial,sans-serif;min-height:100vh}
+body{background-color:#150f0b;background-image:linear-gradient(#130f0be0,#130f0bcc),url('assets/battle-front.png');background-position:center;background-size:cover;background-attachment:fixed;background-repeat:no-repeat;color:#f5f5f4;font-family:Segoe UI,Arial,sans-serif;min-height:100vh}
 button{font-family:inherit;cursor:pointer;border:0}
 button:disabled{opacity:.4;cursor:not-allowed}
 .gold{color:#fbbf24}.muted{color:#a8a29e}.dim{color:#78716c}.red{color:#fb7185}.blue{color:#7dd3fc}.green{color:#6ee7b7}
@@ -525,6 +525,7 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .pxport .pxsprite{filter:drop-shadow(0 8px 8px #000b)}
 .pxport .pxsprite.hurt{filter:brightness(1.45) sepia(.35) saturate(1.4) drop-shadow(0 8px 8px #000b)}
 .alley{background:radial-gradient(ellipse at 50% 78%,#81745a55,transparent 43%),linear-gradient(180deg,#18211f 0,#30372f 45%,#655b45 46%,#292a25 100%)}
+.alley{background:linear-gradient(#10120fa8,#12130fc2),url('assets/battle-tanks.png') center/cover no-repeat,linear-gradient(180deg,#18211f 0,#30372f 45%,#655b45 46%,#292a25 100%)}
 .alley:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 60%,transparent 24%,#080b0bcc 100%),linear-gradient(90deg,#090d0d88,transparent 18% 82%,#090d0d88)}
 .bld{background-color:#242a27;border-color:#40443b;background-image:repeating-linear-gradient(90deg,transparent 0 20px,#080c0b77 20px 22px),repeating-linear-gradient(0deg,transparent 0 30px,#080c0b88 30px 32px)}
 .b1{clip-path:polygon(0 9%,18% 4%,30% 11%,48% 0,65% 8%,84% 3%,100% 12%,100% 100%,0 100%)}
@@ -571,6 +572,11 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .class-choice.selected{border:2px solid #e6ad42;background:#42251a;box-shadow:0 0 0 1px #e6ad4233}
 .class-choice b{display:block;color:#fbbf24;font-size:15px;margin-bottom:3px}
 .class-choice small{display:block;color:#d7c7ad;line-height:1.35}
+.sound-controls{display:flex;align-items:center;gap:6px}
+.sound-controls label{display:flex;align-items:center;gap:5px;color:#d6d3d1;font-size:11px;white-space:nowrap}
+.sound-controls input{width:76px;accent-color:#fbbf24}
+.sound-controls output{min-width:30px}
+.spritebox .pxarm,.avatar2 .pxarm,.appearance-preview .pxarm{display:none}
 .pxsprite.player-custom .pxarm{top:137px}
 .appearance-preview .psp .pxwrap{transform:translateX(-50%) scale(.74)}
 @media(max-width:760px){.skill-grid{grid-template-columns:1fr}}
@@ -593,7 +599,7 @@ const CLASS_ROLES=[
 const roleById=id=>CLASS_ROLES.find(role=>role.id===id)||CLASS_ROLES[0];
 const APPEARANCE_DEFAULTS={gender:'masculino',skin:'#d9a878',hair:'curto',hairColor:'#30231c',clothes:'oliva',headwear:'brodie',accessory:'nenhum'};
 const SKIN_TONES=[['#f5d7bd','Clara'],['#e9b995','Bege'],['#d9a878','Média'],['#bd815b','Morena'],['#966142','Marrom'],['#69432f','Escura']];
-const HAIR_COLORS=[['#171615','Preto'],['#30231c','Castanho escuro'],['#70472f','Castanho'],['#c6a15b','Loiro'],['#a14432','Ruivo'],['#a5a29b','Grisalho']];
+const HAIR_COLORS=[['#171615','Preto'],['#30231c','Castanho escuro'],['#70472f','Castanho'],['#c6a15b','Loiro'],['#a14432','Ruivo'],['#a5a29b','Grisalho'],['#e7d8bd','Loiro claro'],['#9b3d58','Rosa escuro'],['#c97694','Rosa'],['#4d6289','Azul noite']];
 const CLOTHING_STYLES=[
   {id:'oliva',name:'Farda verde-oliva',coat:'#65734b',coat2:'#7b885b',coatD:'#434d35',pants:'#4d583d'},
   {id:'caqui',name:'Farda cáqui',coat:'#897b56',coat2:'#a08f63',coatD:'#5c513b',pants:'#8b7b57'},
@@ -602,7 +608,11 @@ const CLOTHING_STYLES=[
   {id:'deserto',name:'Farda areia',coat:'#a48b61',coat2:'#c1a77a',coatD:'#746347',pants:'#897650'},
   {id:'cinza',name:'Farda cinza de campanha',coat:'#62645b',coat2:'#808176',coatD:'#41433d',pants:'#51534d'},
   {id:'inverno',name:'Farda de inverno',coat:'#d0cbbb',coat2:'#e5dfd1',coatD:'#969285',pants:'#aaa594'},
-  {id:'marrom',name:'Farda marrom',coat:'#71513d',coat2:'#90684e',coatD:'#4d382d',pants:'#604735'}
+  {id:'marrom',name:'Farda marrom',coat:'#71513d',coat2:'#90684e',coatD:'#4d382d',pants:'#604735'},
+  {id:'rosa',name:'Uniforme rosa antigo',coat:'#a96572',coat2:'#c88791',coatD:'#70424b',pants:'#85535d'},
+  {id:'vinho',name:'Uniforme vinho',coat:'#713d46',coat2:'#95545d',coatD:'#482a31',pants:'#5b353c'},
+  {id:'lilas',name:'Uniforme lilás',coat:'#75627d',coat2:'#95809d',coatD:'#4b3e52',pants:'#62536c'},
+  {id:'azul-claro',name:'Uniforme azul-claro',coat:'#658294',coat2:'#83a0af',coatD:'#405768',pants:'#526d7d'}
 ];
 const HEADWEAR_STYLES=[['brodie','Capacete de aba larga'],['steel','Capacete de aço'],['m1','Capacete M1'],['softcap','Quepe de campanha'],['none','Sem capacete']];
 const ACCESSORY_STYLES=[['nenhum','Sem acessório'],['oculos','Óculos'],['lenco','Lenço'],['medalhas','Medalhas'],['granadas','Granadas no cinto'],['radio','Rádio de campo'],['mochila','Mochila de campanha'],['drone','Mini drone decorativo']];
@@ -813,7 +823,7 @@ const attrDescription=(attr,s)=>{
 };
 
 // ================= LÓGICA =================
-const ENERGY_MS=600000, HP_MS=20000;  // energia: +1 a cada 10 min
+const ENERGY_MS=600000;               // energia: +1 a cada 10 min
 const INF_ENERGY=true;                 // ligado: energia nunca gasta
 const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const fmt=n=>Math.round(n).toLocaleString('pt-BR');
@@ -837,16 +847,16 @@ function createGame(name,attrs,profile={country:'BR',birthDate:'',appearance:def
   const d=derive(s);s.hp=d.maxHp;s.energy=Math.min(100,d.maxEnergy);
   refreshShop(s,true);return s;
 }
-function regen(s){ // regeneração por tempo real, inclusive com o jogo fechado
+function regen(s){ // energia regenera em tempo real, inclusive com o jogo fechado
   const d=derive(s), now=Date.now();
-  if(!s.eAcc)s.eAcc=0; if(!s.hAcc)s.hAcc=0;
+  if(!s.eAcc)s.eAcc=0;
   const el=now-(s.lastTick||now); s.lastTick=now;
-  s.eAcc+=el; s.hAcc+=el;
+  s.eAcc+=el;
   const e=Math.floor(s.eAcc/ENERGY_MS); s.eAcc-=e*ENERGY_MS;
-  const h=Math.floor(s.hAcc/HP_MS); s.hAcc-=h*HP_MS;
   s.energy=Math.min(d.maxEnergy,s.energy+e);
-  s.hp=Math.min(d.maxHp,s.hp+h*Math.max(2,Math.round(d.maxHp*.03)));
-  if(s.energy>=d.maxEnergy)s.eAcc=0; if(s.hp>=d.maxHp)s.hAcc=0;
+  s.hp=Math.min(s.hp,d.maxHp);
+  delete s.hAcc;
+  if(s.energy>=d.maxEnergy)s.eAcc=0;
 }
 function gainXp(s,xp){
   const ups=[];s.xp+=xp;
@@ -1032,7 +1042,8 @@ const A={
   renew(){if(!canRefresh(game))return setMsg('A loja só renova depois do prazo.',false);
     const antes=game.stock.length;refreshShop(game,true);save();
     setMsg(`Loja renovada! ${antes} itens foram trocados por um estoque novo.`,true)},
-  som(){MUDO=!MUDO;if(!MUDO){audio();shot('player')}render()},
+  som(){MUDO=!MUDO;setAudioLevel();if(!MUDO)audio();render()},
+  volume(v){VOLUME=Math.max(0,Math.min(100,Number(v)||0));setAudioLevel();if(!MUDO&&VOLUME>0)audio();const out=document.getElementById('volOut');if(out)out.value=`${VOLUME}%`},
   reset(){if(confirm('Começar um novo jogo? Seu progresso será apagado.')){localStorage.removeItem(SAVE);game=null;render()}},
   cName(v){create.name=v;document.getElementById('startBtn').disabled=!canStart()},
   cProfile(k,v){if(k==='birthDate'){create.birth.day=v.day;create.birth.month=v.month;create.birth.year=v.year}else create[k]=v;render()},
@@ -1085,7 +1096,7 @@ function appearanceFields(appearance,handler){
   return `<div class="appearance-fields">
     ${select('gender','Personagem',[['masculino','Masculino'],['feminino','Feminino']])}
     ${select('skin','Tom de pele',SKIN_TONES.map(([value,label])=>[value,label]))}
-    ${select('hair','Cabelo',[['curto','Curto'],['longo','Longo'],['coque','Coque'],['careca','Sem cabelo']])}
+    ${select('hair','Cabelo',[['curto','Curto'],['longo','Longo'],['chanel','Chanel'],['coque','Coque'],['rabo','Rabo de cavalo'],['tranca','Trança'],['ondulado','Ondulado'],['careca','Sem cabelo']])}
     ${select('hairColor','Cor do cabelo',HAIR_COLORS.map(([value,label])=>[value,label]))}
     ${select('clothes','Roupa',CLOTHING_STYLES.map(style=>[style.id,style.name]))}
     ${select('headwear','Capacete',HEADWEAR_STYLES)}
@@ -1121,6 +1132,7 @@ function birthDateFields(){
 function viewCreate(){
   return `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px">
   <div class="card creator-card">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:8px">${somBtn()}</div>
   <h1 class="gold" style="text-align:center;font-size:34px">Império da Rua</h1>
   <p class="muted" style="text-align:center;margin:6px 0 22px">Crie seu personagem e escolha a aparência</p>
   <div class="creator-grid"><div>
@@ -1133,7 +1145,7 @@ function viewCreate(){
       </label>
       ${birthDateFields()}
     </div>
-    <h2 style="margin:18px 0 4px">Escolha sua função</h2>
+    <h2 style="margin:18px 0 4px">Especialidade Militar</h2>
     <p class="dim" style="font-size:12px;margin:0">Os bônus de dano se aplicam nos duelos.</p>
     ${roleFields(create.role)}
     <h2 style="margin:18px 0 8px">Aparência</h2>
@@ -1180,12 +1192,12 @@ function viewRivals(){
   return `<p class="muted" style="margin-bottom:12px">Energia infinita liberada. Duelos não dão XP: valem ouro e honra.
    Vencer quem tem <b>mais</b> honra que você rende honra extra; perder para quem tem <b>menos</b> custa honra extra.</p>
   <div class="hbox">🎖 Sua honra: <b>${fmt(game.honor||0)}</b></div>`+
-  RIVALS.map(r=>{const w=game.defeated[r.id]||0,off=game.hp<=1||(!INF_ENERGY&&game.energy<FIGHT_ENERGY);
+  RIVALS.map(r=>{const w=game.defeated[r.id]||0,off=!INF_ENERGY&&game.energy<FIGHT_ENERGY;
     return `<div class="row"><div><b>${r.name}</b> ${w?`<span class="green" style="font-size:12px">• ${w}x</span>`:''}
     <div class="sub"><i class="dim">${r.title}</i><span>Nv ${r.level}</span><span class="red">⚔ ${r.attack}</span>
     <span class="blue">🛡 ${r.defense}</span><span class="green">❤ ${r.hp}</span><span class="gold">🎖 ${r.honor} honra</span></div></div>
     <div style="display:flex;gap:14px;align-items:center"><span class="gold" style="font-size:13px">${fmt(r.cash)} ouro</span>
-    <button class="btn red" onclick="A.attack('${r.id}')" ${off?'disabled':''}>${game.hp<=1?'Sem vida':'Atacar'}</button></div></div>`}).join('');
+    <button class="btn red" onclick="A.attack('${r.id}')" ${off?'disabled':''}>Atacar</button></div></div>`}).join('');
 }
 function viewShop(){
   const d=derive(game);
@@ -1317,7 +1329,7 @@ function viewMisc(){
   return `<h2 style="margin-top:0">Diversos</h2>
   <div class="row"><div><b>Aparência do personagem</b><div class="sub"><span>Gênero, cabelo, roupas, acessórios e tom de pele</span><span>Editar custa ${fmt(APPEARANCE_EDIT_COST)} ouros</span></div></div>
     <button class="btn" onclick="A.tab('appearance')">Personalizar</button></div>
-  <div class="row"><div><b>Tempo de jogo</b><div class="sub"><span>Energia +1 a cada 10 min (máx. 100)</span><span>Vida +3% a cada 20s</span><span>Vale com o jogo fechado</span></div></div></div>
+  <div class="row"><div><b>Tempo de jogo</b>  <div class="sub"><span>Energia +1 a cada 10 min (máx. 100)</span><span>Vida não regenera com o tempo; os duelos começam com vida cheia.</span></div></div></div>
   <div class="row"><div><b>Rank</b><div class="sub"><span>Level: ${minhaPosicao('nivel')}º</span><span>Ouro: ${minhaPosicao('ouro')}º</span><span>Honra: ${minhaPosicao('honra')}º</span></div></div>
     <button class="btn" onclick="A.tab('rank')">Ver rank</button></div>
   <div class="row"><div><b>Recordes</b><div class="sub"><span>Nível ${game.level} de ${MAX_LEVEL}</span>
@@ -1354,7 +1366,6 @@ function render(){
       <span class="ic">${m.ic}</span><span>${m.tx}</span></button>`).join('')}
       <button class="svtab" onclick="A.tab('diversos')"><span class="ic">📦</span><span>Diversos</span></button></aside>
     <main class="content">${flash?`<div class="msg ${flash.ok?'ok':'err'}">${flash.text}</div>`:''}
-    ${game.hp<=1&&(view==='rivals'||view==='equip')?`<div class="msg err">Você está ferido demais para duelar. A vida regenera com o tempo.</div>`:''}
     ${view==='missions'?viewMissions():view==='rivals'?viewRivals():view==='shop'?viewShop():view==='rank'?viewRank():view==='equip'?viewEquip():view==='appearance'?viewAppearance():view==='diversos'?viewMisc():viewChar()}</main>
   </div>`;
   renderHeader();
@@ -1524,13 +1535,22 @@ function playerSpriteArt(side,o,weaponId){
       :headwear==='steel'
         ?`<path d="M73 61q3-51 51-52 49 1 52 52l17 8-8 8H55l-8-8z" fill="url(#${id}-helmet)" stroke="#292a21" stroke-width="5"/><path d="M82 58q8-37 42-38 35 1 43 38" fill="none" stroke="#c2bea0" stroke-width="4"/>`
         :`<path d="M50 68q6-14 15-17 8-49 59-49 53 0 61 49 11 3 16 17l-13 8H63z" fill="url(#${id}-helmet)" stroke="#292a21" stroke-width="5" stroke-linejoin="round"/><path d="M59 68q65-12 132 0" fill="none" stroke="#d0c8aa" stroke-width="4"/><path d="M72 54q8-41 52-41 46 0 54 41" fill="none" stroke="#95957b" stroke-width="3" opacity=".8"/>`;
+  const femaleHairBack={
+    curto:`<path d="M76 91q-3-54 44-61 47 1 50 61l-11 20-8-27H96l-8 27z" fill="${o.hairColor}" stroke="#292019" stroke-width="5"/>`,
+    longo:`<path d="M70 87q-5-51 48-57 55 3 56 56l-7 58-19 10-5-61H94l-8 62-18-11z" fill="${o.hairColor}" stroke="#292019" stroke-width="5"/><path d="M76 104q-24 28-6 55 13 4 22-18m77-37q23 28 5 54-13 5-22-17" fill="none" stroke="${o.hairColor}" stroke-width="11" stroke-linecap="round"/>`,
+    chanel:`<path d="M70 87q-5-51 48-57 55 3 56 56l-7 70-18 8-7-68H95l-7 68-18-8z" fill="${o.hairColor}" stroke="#292019" stroke-width="5"/>`,
+    coque:`<path d="M76 87q-4-52 48-58 52 3 54 57l-12 33-9-37H96l-9 37z" fill="${o.hairColor}" stroke="#292019" stroke-width="5"/><circle cx="126" cy="25" r="15" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/>`,
+    rabo:`<path d="M70 87q-5-51 48-57 55 3 56 56l-7 37-14-19-9-23H94l-8 29-16 14z" fill="${o.hairColor}" stroke="#292019" stroke-width="5"/><path d="M171 78q37 1 34 31l-10 29-18-6 8-24-20-10z" fill="${o.hairColor}" stroke="#292019" stroke-width="5"/>`,
+    tranca:`<path d="M70 87q-5-51 48-57 55 3 56 56l-7 58-19 10-5-61H94l-8 62-18-11z" fill="${o.hairColor}" stroke="#292019" stroke-width="5"/><path d="M178 94q18 17 10 34l11 12-12 13 8 12-17 13-7-14 8-11-9-13 10-12-10-13z" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/>`,
+    ondulado:`<path d="M70 87q-5-51 48-57 55 3 56 56l-5 24-9-8-4 18-10-7-6 21-12-8-6 19H87l-7-18-9 7-5-21-9 4z" fill="${o.hairColor}" stroke="#292019" stroke-width="5"/>`
+  };
   const hairBack=o.hairStyle==='careca'?'':o.gender==='feminino'
-    ?`<path d="M70 87q-5-51 48-57 55 3 56 56l-7 58-19 10-5-61H94l-8 62-18-11z" fill="${o.hairColor}" stroke="#292019" stroke-width="5"/><path d="M76 104q-24 28-6 55 13 4 22-18m77-37q23 28 5 54-13 5-22-17" fill="none" stroke="${o.hairColor}" stroke-width="11" stroke-linecap="round"/>`
+    ?femaleHairBack[o.hairStyle]||femaleHairBack.longo
     :`<path d="M73 87q-2-53 47-57 49 1 53 57l-14 19-9-30H95l-9 30z" fill="${o.hairColor}" stroke="#292019" stroke-width="5"/>`;
-  const fringe=o.hairStyle==='careca'?'':o.hairStyle==='longo'
-    ?`<path d="M82 78q10-47 43-48 37 2 47 49-18-7-31-23-20 23-59 22z" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/>`
-    :o.hairStyle==='coque'
-      ?`<path d="M82 80q8-49 43-50 37 1 47 50-25-3-45-21-19 18-45 21z" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/><circle cx="126" cy="33" r="13" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/>`
+  const fringe=o.hairStyle==='careca'?'':o.gender==='feminino'&&o.hairStyle==='coque'
+    ?`<path d="M82 80q8-49 43-50 37 1 47 50-25-3-45-21-19 18-45 21z" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/><circle cx="126" cy="33" r="13" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/>`
+    :o.hairStyle==='longo'||o.hairStyle==='ondulado'
+      ?`<path d="M82 78q10-47 43-48 37 2 47 49-18-7-31-23-20 23-59 22z" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/>`
       :`<path d="M82 79q8-48 43-49 37 1 47 49-21-3-37-22-18 17-53 22z" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/>`;
   const drone=o.accessory==='drone'
     ?`<g transform="translate(48 126)" stroke="#343a30" stroke-width="3"><path d="m-20-10 15 9m26-9L6-1m-31 13 15-8m26 8L6 4" fill="none" stroke-width="5"/><path d="M-8-5h17l5 8-7 8H-5l-7-8z" fill="#68725d"/><circle cx="-22" cy="-12" r="5" fill="#b5ac8b"/><circle cx="23" cy="-12" r="5" fill="#b5ac8b"/><circle cx="-22" cy="14" r="5" fill="#b5ac8b"/><circle cx="23" cy="14" r="5" fill="#b5ac8b"/><circle cx="1" cy="2" r="2" fill="#e1c66c"/></g>`:'';
@@ -1680,19 +1700,59 @@ function playerOutfit(){
 function rivalOutfit(i){return i<4?OUTFITS.ww1:i<6?OUTFITS.ww2:OUTFITS.boss}
 
 // ================= SOM (gerado no navegador, sem arquivo de áudio) =================
-let AC=null, MUDO=false;
+let AC=null, MASTER=null, MUDO=false, VOLUME=35, MUSIC_TIMER=null, MUSIC_STARTED=false;
+function setAudioLevel(){
+  if(MASTER&&AC)MASTER.gain.setTargetAtTime(MUDO?0:VOLUME/100,AC.currentTime,.04);
+  if(MUDO||VOLUME===0){clearTimeout(MUSIC_TIMER);MUSIC_TIMER=null;MUSIC_STARTED=false}
+}
 function audio(){
   try{
-    if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}
+    if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
+      MASTER=AC.createGain();MASTER.gain.value=MUDO?0:VOLUME/100;MASTER.connect(AC.destination)}
     if(AC.state==='suspended')AC.resume();
+    if(!MUDO&&VOLUME>0&&!MUSIC_STARTED)startMusic(AC);
     return AC;
   }catch(e){return null}
 }
+function audioOutput(ac){return MASTER||ac.destination}
 // ruído branco curto, usado como base do tiro
 function noiseBuf(ac,dur){
   const n=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-t,2.2)}
   return b;
+}
+function musicTone(ac,freq,time,duration,level,type='triangle'){
+  const osc=ac.createOscillator(),gain=ac.createGain();
+  osc.type=type;osc.frequency.value=freq;
+  gain.gain.setValueAtTime(.0001,time);gain.gain.exponentialRampToValueAtTime(level,time+.035);
+  gain.gain.exponentialRampToValueAtTime(.001,time+duration);
+  osc.connect(gain);gain.connect(audioOutput(ac));osc.start(time);osc.stop(time+duration+.02);
+}
+function startMusic(ac){
+  if(MUSIC_STARTED||MUDO||VOLUME===0)return;
+  MUSIC_STARTED=true;
+  const beat=60/88,melody=[293.66,349.23,392,440,392,349.23,293.66,261.63,293.66,349.23,392,523.25,440,392,349.23,293.66];
+  const chords=[[73.42,110,146.83],[65.41,98,130.81],[87.31,130.81,174.61],[73.42,110,146.83]];
+  let step=0;
+  const tick=()=>{
+    if(AC!==ac||MUDO||VOLUME===0){MUSIC_STARTED=false;return}
+    const t=ac.currentTime+.04,bar=Math.floor(step/16)%chords.length,place=step%16;
+    if(place===0)chords[bar].forEach(freq=>musicTone(ac,freq,t,beat*7.8,.025,'sine'));
+    if(place%2===0)musicTone(ac,melody[Math.floor(place/2)],t,beat*.82,.045,'triangle');
+    if(place%4===0){
+      const drum=ac.createOscillator(),gain=ac.createGain();
+      drum.type='sine';drum.frequency.setValueAtTime(105,t);drum.frequency.exponentialRampToValueAtTime(48,t+.16);
+      gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.11,t+.012);gain.gain.exponentialRampToValueAtTime(.001,t+.18);
+      drum.connect(gain);gain.connect(audioOutput(ac));drum.start(t);drum.stop(t+.2);
+    }else if(place%4===2){
+      const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
+      src.buffer=noiseBuf(ac,.12);filter.type='lowpass';filter.frequency.value=1200;
+      gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.035,t+.008);gain.gain.exponentialRampToValueAtTime(.001,t+.12);
+      src.connect(filter);filter.connect(gain);gain.connect(audioOutput(ac));src.start(t);src.stop(t+.13);
+    }
+    step=(step+1)%64;MUSIC_TIMER=setTimeout(tick,beat*500);
+  };
+  tick();
 }
 const SHOT_PROFILES={
   webley:[1700,132,.18,.08,.34],luger:[2200,165,.14,.06,.32],red9:[1850,148,.2,.1,.38],
@@ -1715,18 +1775,18 @@ function shot(type,weaponId='webley'){
   const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);
   const delay=ac.createDelay(.4),echo=ac.createGain();
   delay.delayTime.value=echoDelay;echo.gain.value=critical ? .23 : .14;
-  src.connect(bp);bp.connect(g);g.connect(ac.destination);g.connect(delay);delay.connect(echo);echo.connect(ac.destination);
+  src.connect(bp);bp.connect(g);g.connect(audioOutput(ac));g.connect(delay);delay.connect(echo);echo.connect(audioOutput(ac));
   src.start(t);src.stop(t+duration+.01);
   const o=ac.createOscillator();o.type=weaponId==='espada'?'triangle':'sawtooth';
   o.frequency.setValueAtTime(body*(critical?1.12:1),t);
   o.frequency.exponentialRampToValueAtTime(weaponId==='espada'?120:38,t+Math.min(.2,duration));
   const og=ac.createGain();og.gain.setValueAtTime(vol*.62,t);og.gain.exponentialRampToValueAtTime(.001,t+Math.min(.24,duration+.03));
-  o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+Math.min(.26,duration+.05));
+  o.connect(og);og.connect(audioOutput(ac));o.start(t);o.stop(t+Math.min(.26,duration+.05));
   if(critical){
     const tail=ac.createBufferSource();tail.buffer=noiseBuf(ac,.32);
     const high=ac.createBiquadFilter();high.type='highpass';high.frequency.value=1900;
     const tg=ac.createGain();tg.gain.setValueAtTime(.09,t+.04);tg.gain.exponentialRampToValueAtTime(.001,t+.36);
-    tail.connect(high);high.connect(tg);tg.connect(ac.destination);tail.start(t+.04);tail.stop(t+.38);
+    tail.connect(high);high.connect(tg);tg.connect(audioOutput(ac));tail.start(t+.04);tail.stop(t+.38);
   }
 }
 // impacto no alvo
@@ -1735,7 +1795,7 @@ function hit(){
   const t=ac.currentTime,src=ac.createBufferSource();src.buffer=noiseBuf(ac,.12);
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;
   const g=ac.createGain();g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);
-  src.connect(lp);lp.connect(g);g.connect(ac.destination);src.start(t);src.stop(t+.13);
+  src.connect(lp);lp.connect(g);g.connect(audioOutput(ac));src.start(t);src.stop(t+.13);
 }
 // acerto de raspão (esquiva)
 function swish(){
@@ -1744,7 +1804,7 @@ function swish(){
   const bp=ac.createBiquadFilter();bp.type='highpass';bp.frequency.setValueAtTime(900,t);
   bp.frequency.exponentialRampToValueAtTime(3000,t+.2);
   const g=ac.createGain();g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);
-  src.connect(bp);bp.connect(g);g.connect(ac.destination);src.start(t);src.stop(t+.21);
+  src.connect(bp);bp.connect(g);g.connect(audioOutput(ac));src.start(t);src.stop(t+.21);
 }
 // fanfarra curta de vitória / som grave de derrota
 function fanfare(win){
@@ -1754,10 +1814,10 @@ function fanfare(win){
     o.type=win?'triangle':'sawtooth';o.frequency.value=f;
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.03);
     g.gain.exponentialRampToValueAtTime(.001,t+.3);
-    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.32)});
+    o.connect(g);g.connect(audioOutput(ac));o.start(t);o.stop(t+.32)});
 }
 // botão de som no topo
-function somBtn(){return `<button class="btn ghost" id="sndBtn" title="Ligar/desligar som" onclick="A.som()">${MUDO?'🔇':'🔊'}</button>`}
+function somBtn(){return `<div class="sound-controls"><button class="btn ghost" id="sndBtn" title="${MUDO?'Ligar':'Desligar'} música e efeitos" aria-label="${MUDO?'Ligar':'Desligar'} música e efeitos" onclick="A.som()">${MUDO?'🔇':'🔊'}</button><label for="volSlider">Volume <input id="volSlider" type="range" min="0" max="100" value="${VOLUME}" aria-label="Volume do jogo" oninput="A.volume(this.value)"><output id="volOut">${VOLUME}%</output></label></div>`}
 
 // ================= CENA DE COMBATE =================
 const ATTACK_DELAY=2000; // 2 segundos entre cada ataque
@@ -1853,6 +1913,10 @@ function showFight(r,res){
   audio();   // destrava o som no primeiro clique
   line(`⚔ A luta contra ${r.name} começou!`,'gold');timer=setTimeout(step,1000);
 }
+let audioGestureHandled=false;
+function unlockAudio(){if(audioGestureHandled)return;audioGestureHandled=true;if(!MUDO)audio()}
+document.addEventListener('pointerdown',unlockAudio,{once:true});
+document.addEventListener('keydown',unlockAudio,{once:true});
 render();
 </script>
 </body>

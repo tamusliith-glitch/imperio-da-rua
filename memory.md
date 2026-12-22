@@ -3,7 +3,7 @@
 ## Estado atual
 
 - Jogo de navegador de crime/RPG, inspirado em Goodgame Gangster e Hero Zero.
-- **Arquivo único**: `index.html` (~98 KB), HTML + CSS + JavaScript puros. Sem dependências, sem build, sem servidor.
+- `index.html` é o núcleo do jogo (HTML + CSS + JavaScript puros), com dois fundos de batalha em `assets/`. Sem dependências ou build.
 - Repositório: https://github.com/tamusliith/imperio-da-rua
 - Jogo online (GitHub Pages): https://tamusliith.github.io/imperio-da-rua/
 - Progresso salvo no `localStorage` do navegador (`imperio-da-rua-v3`).
@@ -21,7 +21,7 @@
 ## Regras numéricas
 
 - **Energia infinita** (`INF_ENERGY = true`): missões e duelos não gastam energia. A barra mostra ∞.
-- Regeneração de vida: 3% do máximo a cada 20 s, contando o tempo com o jogo fechado.
+- Vida não regenera passivamente; todos os duelos começam com vida cheia e não há bloqueio por vida baixa.
 - **Honra nos duelos**: vencer quem tem mais honra rende bônus proporcional à diferença; perder para quem tem menos custa honra extra.
 - **Atributos**: Força (+4 ataque/pt), Físico (+15 vida/pt × [1 + redução de dano da função]), Sorte (+0,5% crítico/pt, máx. 60%) e Tenacidade (+0,5% esquiva/pt, máx. 40%). Início: 10 Força, 10 Físico, 3 Sorte, 3 Tenacidade e 3 pontos disponíveis. Crítico = +70% de dano; esquiva = dano zero.
 - Missões exigem **defesa mínima** (o antigo "Poder" foi removido).
@@ -47,31 +47,30 @@
 ## Combate
 
 - Turnos alternados, **2 segundos de espera** entre ataques (`ATTACK_DELAY = 2000`).
-- Cenário de beco: prédios, poste, névoa. Dois painéis laterais com nome, nível, barra de vida, retrato e tabela de status.
+- Cenário de batalha usa a imagem de tanques enviada pelo usuário, com prédios, poste e névoa em sobreposição. Dois painéis laterais com nome, nível, barra de vida, retrato e tabela de status.
 - Animação: braço sobe para mirar, clarão no cano, recuo, projétil cruzando a tela, impacto com sangue, esquiva com salto, crítico em dourado e tremor de tela.
 - Tela final com faixa Vitória/Derrota, ouro, honra e vida restante.
-- Botão **Pular** para acelerar a animação, e botão 🔇 no topo para o som.
+- Botão **Pular** para acelerar a animação; música de marcha e efeitos com controle de volume 0–100 no topo.
 
 ## Som
 
-- Gerado com a **Web Audio API**, sem arquivo de áudio: estalo + corpo grave no disparo, eco extra no crítico, impacto no alvo, assobio na esquiva e fanfarra no fim.
-- Alguns navegadores só liberam o som após o primeiro clique.
+- Música original sintetizada pela **Web Audio API** após a primeira interação; inclui marcha instrumental em loop e efeitos de combate.
+- Volume controlado em 0–100; o botão do alto-falante silencia música e efeitos.
 
-## Arte (tudo desenhado em código, sem imagem externa)
+## Arte
 
 - Personagens: pixel art em grade, montada com divs. Soldados de corpo inteiro com capote, botões duplos, talabarte cruzado, cinto com fivela, bolsas laterais e botas de cano alto.
 - Rivais 0–3: farda da 1ª Guerra (cáqui, capacete Brodie, rifle). 4–5: 2ª Guerra (verde-oliva, capacete de aço, submetralhadora). 6–7: comandantes, com capote longo, dragonas e fivela dourada.
 - Cada rival tem marca própria (cicatriz, olhos vermelhos, óculos escuros, máscara, bigode branco, cabelo).
 - Jogador começa de gângster (chapéu fedora) e troca de farda pelo nível e pela arma equipada.
-- Armas e equipamentos desenhados em CSS, com peças visíveis (coronha, cano, carregador, gatilho, mira) — e a arma equipada aparece na mão durante a luta.
-- **Limitação conhecida**: o assistente não enxerga as imagens que o usuário envia, só as recebe como arquivo. Para melhorar a arte é preciso descrição em palavras.
+- Armas e equipamentos desenhados em CSS, com peças visíveis (coronha, cano, carregador, gatilho, mira). A arma equipada aparece na mão durante a luta, mas não nos retratos nem na prévia.
+- Os fundos `assets/battle-front.png` e `assets/battle-tanks.png` são imagens de batalha fornecidas pelo usuário.
 - A ferramenta de geração de imagem não está no plano do usuário — retratos ilustrados não são possíveis por ora.
 
 ## Decisões e armadilhas conhecidas
 
 - Resultado de luta e de missão é calculado **antes** de gravar o estado, nunca dentro do `setState`.
-- O arquivo do jogo tem ~98 KB: **não é possível enviá-lo ao repositório pelas ferramentas do assistente**. O usuário sobe pelo site (Add file → Upload files) e o Pages republica sozinho.
-- Ao subir, manter o nome `index.html` para o link do Pages ficar limpo.
+- Ao alterar assets, manter a pasta `assets` e seus caminhos relativos para o fundo funcionar no Pages.
 - Erro cometido uma vez: escrever texto de marcação no lugar do código do jogo, e apagar o arquivo original do repositório.
 
 ## Pendências
