@@ -549,8 +549,12 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 @keyframes impactSmoke{0%{opacity:.9;scale:.5}100%{opacity:0;scale:2.6}}
 .skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .skill-attribute{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#efe6cc;border:1px solid #c9b28a;border-radius:6px;padding:8px}
+.skill-info{min-width:0}
+.attribute-heading{display:flex;align-items:center;gap:6px}
+.attribute-emblem{width:24px;height:24px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#7f1d1d;color:#fff;font-size:14px}
 .skill-attribute small{display:block;color:#57534e;font-size:11px;line-height:1.25;margin-top:3px}
 .skill-attribute .btn{flex:none;padding:6px 10px}
+.stat-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 5px;border-radius:4px;background:#0000000d;font-size:10px;font-weight:700;white-space:nowrap}
 .class-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .class-choice{padding:10px;text-align:left;background:#251710;border:1px solid #70553a;border-radius:7px;color:#f4e7ca;cursor:pointer}
 .class-choice.selected{border:2px solid #e6ad42;background:#42251a;box-shadow:0 0 0 1px #e6ad4233}
@@ -691,9 +695,11 @@ function iv(it,level){
 function stats(it,level){
   if(!it)return '';
   const v=iv(it,level||game.level);
-  return [v.attack?`<span class="red">⚔ +${v.attack}</span>`:'',v.defense?`<span class="blue">🛡 +${v.defense}</span>`:'',
-    v.hp?`<span class="green">❤ +${v.hp}</span>`:'',v.crit?`<span class="gold">🎯 +${v.crit}%</span>`:'',
-    v.dodge?`<span class="teal">💨 +${v.dodge}%</span>`:''].join('');
+  return [v.attack?`<span class="stat-chip red" title="Ataque">⚔ Ataque +${v.attack}</span>`:'',
+    v.defense?`<span class="stat-chip blue" title="Defesa">🛡 Defesa +${v.defense}</span>`:'',
+    v.hp?`<span class="stat-chip green" title="Vida máxima">❤ Vida +${v.hp}</span>`:'',
+    v.crit?`<span class="stat-chip gold" title="Chance de crítico">🎯 Crítico +${v.crit}%</span>`:'',
+    v.dodge?`<span class="stat-chip teal" title="Chance de esquiva">💨 Esquiva +${v.dodge}%</span>`:''].join('');
 }
 const itemById=id=>ITEMS.find(i=>i.id===id);
 function normalizeInventory(s){
@@ -701,7 +707,12 @@ function normalizeInventory(s){
   s.inventory=[...new Set((Array.isArray(s.inventory)?s.inventory:[]).filter(id=>itemById(id)&&!equipped.has(id)))];
   const savedSlots=Number.isInteger(s.inventorySlots)?s.inventorySlots:BASE_INVENTORY_SLOTS;
   s.inventorySlots=Math.min(MAX_SLOTS,Math.max(BASE_INVENTORY_SLOTS,savedSlots,s.inventory.length));
-  s.attrs={critico:Number.isFinite(s.attrs?.critico)?s.attrs.critico:1,esquiva:Number.isFinite(s.attrs?.esquiva)?s.attrs.esquiva:1};
+  s.attrs={
+    forca:Number.isFinite(s.attrs?.forca)?s.attrs.forca:10,
+    fisico:Number.isFinite(s.attrs?.fisico)?s.attrs.fisico:10,
+    critico:Number.isFinite(s.attrs?.critico)?s.attrs.critico:3,
+    esquiva:Number.isFinite(s.attrs?.esquiva)?s.attrs.esquiva:3
+  };
 }
 // ---- loja rotativa: a cada 24h o estoque é sorteado conforme o seu nível ----
 const SHOP_SLOTS=6;                    // a loja mostra sempre 6 equipamentos, sorteados
@@ -736,8 +747,17 @@ function refreshShop(s,force){
 function hms(ms){const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
   return `${h}h ${String(m).padStart(2,'0')}min`}
 const ATTRS=[
-{k:'critico',label:'Sorte',desc:'+1,5% de chance de crítico por ponto (máx. 60%)'},
-{k:'esquiva',label:'Tenacidade',desc:'+1,2% de chance de esquiva por ponto (máx. 40%)'}];
+{k:'forca',label:'Força',icon:'⚔',desc:'+4 de ataque por ponto'},
+{k:'fisico',label:'Físico',icon:'❤',desc:''},
+{k:'esquiva',label:'Tenacidade',icon:'💨',desc:'+0,5% de chance de esquiva por ponto (máx. 40%)'},
+{k:'critico',label:'Sorte',icon:'🎯',desc:'+0,5% de chance de crítico por ponto (máx. 60%)'}];
+const attrDescription=(attr,s)=>{
+  if(attr.k==='fisico'){
+    const role=roleById(s.role),perPoint=15*(1+role.reduction);
+    return `+${perPoint.toLocaleString('pt-BR',{maximumFractionDigits:1})} de vida por ponto nesta função`;
+  }
+  return attr.desc;
+};
 
 // ================= LÓGICA =================
 const ENERGY_MS=600000, HP_MS=20000;  // energia: +1 a cada 10 min
@@ -746,15 +766,15 @@ const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const fmt=n=>Math.round(n).toLocaleString('pt-BR');
 const xpForLevel=l=>Math.round(45*Math.pow(l,1.42));
 function derive(s){
-  let atk=5, def=2, hp=80;
+  const role=roleById(s.role);
+  let atk=5+s.attrs.forca*4, def=2, hp=80+Math.round(s.attrs.fisico*15*(1+role.reduction));
   let critBonus=0,dodgeBonus=0;
   for(const sl of EQUIP_SLOTS){const it=itemById(s.equipped[sl]);
     if(it){const v=iv(it,s.level);atk+=v.attack;def+=v.defense;hp+=v.hp;critBonus+=v.crit;dodgeBonus+=v.dodge}}
-  const role=roleById(s.role);
   return {attack:atk,defense:def,maxHp:hp,maxEnergy:100,role,
     roleDamage:role.damage,damageReduction:role.reduction,
-    crit:Math.min(60,+(5+s.attrs.critico*1.5+critBonus).toFixed(1)),
-    dodge:Math.min(40,+(3+s.attrs.esquiva*1.2+dodgeBonus).toFixed(1))};
+    crit:Math.min(60,+(5+s.attrs.critico*.5+critBonus).toFixed(1)),
+    dodge:Math.min(40,+(3+s.attrs.esquiva*.5+dodgeBonus).toFixed(1))};
 }
 function createGame(name,attrs,profile={country:'BR',birthDate:'',appearance:defaultAppearance(),role:'soldado'}){
   const s={name:name.trim(),country:profile.country,birthDate:profile.birthDate||'',appearance:{...profile.appearance},role:roleById(profile.role).id,
@@ -877,7 +897,7 @@ function viewRank(){
     ${rankTable(b.ouro,'gold','Ouro','🪙')}
     ${rankTable(b.honra,'honor','Honra','🎖')}
   </div>`;
-} create={name:'',country:'BR',birth:{day:'',month:'',year:''},appearance:defaultAppearance(),role:'soldado',attrs:{critico:1,esquiva:1}};
+} create={name:'',country:'BR',birth:{day:'',month:'',year:''},appearance:defaultAppearance(),role:'soldado',attrs:{forca:10,fisico:10,critico:3,esquiva:3}};
 let appearanceDraft=null;
 const save=()=>game&&localStorage.setItem(SAVE,JSON.stringify(game));
 setInterval(()=>{if(game&&!document.getElementById('fight')){regen(game);save();renderHeader()}},1000);
@@ -933,7 +953,7 @@ const A={
   unlockInventorySlot(){if(game.inventorySlots>=MAX_SLOTS)return setMsg('Todos os espaços do inventário já foram liberados.',false);
     if(game.cash<INVENTORY_SLOT_COST)return setMsg(`Você precisa de ${fmt(INVENTORY_SLOT_COST)} ouro para liberar um espaço.`,false);
     game.cash-=INVENTORY_SLOT_COST;game.inventorySlots++;save();setMsg(`Espaço ${game.inventorySlots} liberado no inventário!`,true)},
-  spend(k){if(game.points<=0)return;game.points--;game.attrs[k]++;save();render()},
+  spend(k){if(game.points<=0||!ATTRS.some(a=>a.k===k))return;game.points--;game.attrs[k]++;save();render()},
   renew(){if(!canRefresh(game))return setMsg('A loja só renova depois do prazo.',false);
     const antes=game.stock.length;refreshShop(game,true);save();
     setMsg(`Loja renovada! ${antes} itens foram trocados por um estoque novo.`,true)},
@@ -1098,7 +1118,12 @@ function viewShop(){
 }
 function viewChar(){
   const d=derive(game);
-  const eff={critico:`${d.crit}% de crítico`,esquiva:`${d.dodge}% de esquiva`};
+  const eff={
+    forca:`+${game.attrs.forca*4} ataque`,
+    fisico:`+${Math.round(game.attrs.fisico*15*(1+d.damageReduction))} vida`,
+    critico:`${d.crit}% de crítico`,
+    esquiva:`${d.dodge}% de esquiva`
+  };
   return `<div class="two" style="margin-bottom:14px">
    <div class="pcard" style="padding:0;overflow:hidden">
      <div class="spritebox"><div class="psp">${spriteHTML('p',playerOutfit())}</div></div>
@@ -1111,7 +1136,8 @@ function viewChar(){
    </div></div>
   <div class="card"><h2 style="margin-top:0">Atributos</h2>
   <div class="grid2">${ATTRS.map(a=>`<div class="box">
-   <div class="gold">${a.label}: <b style="color:#fff">${game.attrs[a.k]}</b></div><div class="dim" style="font-size:12px">${a.desc}</div>
+   <div class="attribute-heading"><span class="attribute-emblem" aria-hidden="true">${a.icon}</span><span class="gold">${a.label}: <b style="color:#fff">${game.attrs[a.k]}</b></span></div>
+   <div class="dim" style="font-size:12px">${attrDescription(a,game)}</div>
    <div style="font-size:13px;margin-top:3px">Atual: ${eff[a.k]}</div></div>`).join('')}</div></div>
   <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Estatísticas de combate</h2><div class="grid3">
   ${[['⚔','Ataque',d.attack],['🛡','Defesa',d.defense],['❤','Vida máx.',d.maxHp],['🎯','Sorte · crítico',d.crit+'%'],['💨','Tenacidade · esquiva',d.dodge+'%']]
@@ -1163,7 +1189,7 @@ function viewEquip(){
         <span class="lvl">${game.points} disponível(is)</span></div>
       <p class="dim" style="font-size:12px;margin:0 0 8px">Cada nível concede ${PTS_LEVEL} pontos. Escolha um atributo para melhorar.</p>
       <div class="skill-grid">${ATTRS.map(a=>`<div class="skill-attribute">
-        <div><b>${a.label}: ${game.attrs[a.k]}</b><small>${a.desc}</small></div>
+        <div class="skill-info"><div class="attribute-heading"><span class="attribute-emblem" aria-hidden="true">${a.icon}</span><b>${a.label}: ${game.attrs[a.k]}</b></div><small>${attrDescription(a,game)}</small></div>
         <button class="btn" onclick="A.spend('${a.k}')" ${game.points<=0?'disabled':''}>+1</button>
       </div>`).join('')}</div>
     </div>

@@ -4,8 +4,8 @@
 
 - Jogo de navegador de crime/RPG, inspirado em Goodgame Gangster e Hero Zero.
 - **Arquivo único**: `index.html` (~98 KB), HTML + CSS + JavaScript puros. Sem dependências, sem build, sem servidor.
-- Repositório: https://github.com/tamusliith-glitch/imperio-da-rua
-- Jogo online (GitHub Pages): https://tamusliith-glitch.github.io/imperio-da-rua/
+- Repositório: https://github.com/tamusliith/imperio-da-rua
+- Jogo online (GitHub Pages): https://tamusliith.github.io/imperio-da-rua/
 - Progresso salvo no `localStorage` do navegador (`imperio-da-rua-v3`).
 - Idioma: pt-BR na interface e na comunicação.
 
@@ -15,14 +15,14 @@
 
 - **Missões** são o único caminho de XP e de subida de nível. Dão ouro, XP e 2 de honra.
 - **Duelos** dão ouro e honra, **nunca XP**. Todo duelo começa com a vida cheia.
-- Nível vai de **1 a 1000**, com 3 pontos de atributo por nível. 10 pontos na criação.
+- Nível vai de **1 a 1000**, com 3 pontos de atributo por nível e 3 pontos disponíveis no nível inicial.
 
 ## Regras numéricas
 
 - **Energia infinita** (`INF_ENERGY = true`): missões e duelos não gastam energia. A barra mostra ∞.
 - Regeneração de vida: 3% do máximo a cada 20 s, contando o tempo com o jogo fechado.
 - **Honra nos duelos**: vencer quem tem mais honra rende bônus proporcional à diferença; perder para quem tem menos custa honra extra.
-- **Atributos**: Sorte (+1,5% crítico/pt, máx. 60%) e Tenacidade (+1,2% esquiva/pt, máx. 40%). Crítico = +70% de dano; esquiva = dano zero. Ataque, defesa e vida têm base fixa e vêm dos equipamentos.
+- **Atributos**: Força (+4 ataque/pt), Físico (+15 vida/pt × [1 + redução de dano da função]), Sorte (+0,5% crítico/pt, máx. 60%) e Tenacidade (+0,5% esquiva/pt, máx. 40%). Início: 10 Força, 10 Físico, 3 Sorte, 3 Tenacidade e 3 pontos disponíveis. Crítico = +70% de dano; esquiva = dano zero.
 - Missões exigem **defesa mínima** (o antigo "Poder" foi removido).
 - Derrota em duelo: perde 10% do ouro e recebe bem pouco.
 
@@ -39,6 +39,7 @@
 ## Telas
 
 - **Interface** (tela inicial): card do personagem com vida e atributos, inventário de 25 espaços, 7 slots de equipamento.
+- Emblemas distinguem Força, Físico, Tenacidade e Sorte; itens mostram os nomes completos dos bônus de ataque, defesa, vida, crítico e esquiva.
 - **Missões**, **Duelos**, **Loja**, **Rank**, **Perfil**, **Diversos**.
 - **Rank**: três listas (level, ouro, honra) com 8 rivais fictícios + o jogador, ordenadas e com as três primeiras posições em medalha.
 

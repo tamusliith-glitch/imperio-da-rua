@@ -62,10 +62,12 @@ Cada peça **cresce junto com o personagem**: quanto mais alto o seu nível acim
 
 | Atributo | Efeito por ponto |
 |---|---|
-| Sorte | +1,5% de chance de crítico (máximo 60%) |
-| Tenacidade | +1,2% de chance de esquiva (máximo 40%) |
+| Força | +4 de ataque |
+| Físico | +15 de vida, ajustado pela função (Soldado +25,5; Sniper +16,5; Engenheiro +18,75; Médico +15,75) |
+| Sorte | +0,5% de chance de crítico (máximo 60%) |
+| Tenacidade | +0,5% de chance de esquiva (máximo 40%) |
 
-Os atributos são **Sorte** e **Tenacidade**. Você começa com **3 pontos de habilidade** e ganha mais **3 por nível**, até o **nível 1000**. Distribua-os pela aba **Interface**. A Sorte aumenta a chance de crítico; a Tenacidade aumenta a chance de esquiva.
+No nível 1, os atributos começam com **10 Força, 10 Físico, 3 Sorte e 3 Tenacidade**, além de **3 pontos de habilidade disponíveis**. Você ganha mais **3 por nível**, até o **nível 1000**. Distribua-os pela aba **Interface**. A função ajusta a vida recebida por ponto de Físico; seus bônus de dano também se aplicam à Força durante os duelos. Os emblemas identificam cada atributo e os status dos itens mostram o nome completo do efeito.
 
 **Energia é infinita** nesta versão: missões e duelos não gastam energia.
 
