@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <title>Império da Rua</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#150f0b;color:#f5f5f4;font-family:Segoe UI,Arial,sans-serif;min-height:100vh}
@@ -1052,7 +1053,7 @@ function viewMissions(){
   return DISTRICTS.map(ds=>{const locked=game.level<ds.min;
     return `<h2>📍 ${ds.name} ${locked?`<span class="dim" style="font-size:13px">(libera no nível ${ds.min})</span>`:''}</h2>`+
     MISSIONS.filter(m=>m.district===ds.name).map(m=>{
-      const weak=d.defense<m.defense,noE=game.energy<m.energy,lv=game.level<m.reqLevel,off=locked||lv||noE||weak;
+      const weak=d.defense<m.defense,noE=!INF_ENERGY&&game.energy<m.energy,lv=game.level<m.reqLevel,off=locked||lv||noE||weak;
       return `<div class="row ${off?'off':''}"><div><b>${m.name}</b><div class="sub"><span>Nv ${m.reqLevel}</span>
       <span class="gold">⚡ ${INF_ENERGY?'∞':m.energy+' energia'}</span><span class="${weak?'red':''}">Defesa exigida ${m.defense}${weak?' (insuficiente)':''}</span></div></div>
       <div style="display:flex;gap:14px;align-items:center"><div style="text-align:right;font-size:13px"><div class="gold">${fmt(m.cashMin)}–${fmt(m.cashMax)} ouro</div><div class="blue">+${m.xp} XP</div><div class="green" style="font-size:11px">🎖 +2 honra</div></div>
@@ -1062,7 +1063,7 @@ function viewRivals(){
   return `<p class="muted" style="margin-bottom:12px">Energia infinita liberada. Duelos não dão XP: valem ouro e honra.
    Vencer quem tem <b>mais</b> honra que você rende honra extra; perder para quem tem <b>menos</b> custa honra extra.</p>
   <div class="hbox">🎖 Sua honra: <b>${fmt(game.honor||0)}</b></div>`+
-  RIVALS.map(r=>{const w=game.defeated[r.id]||0,off=game.hp<=1||game.energy<FIGHT_ENERGY;
+  RIVALS.map(r=>{const w=game.defeated[r.id]||0,off=game.hp<=1||(!INF_ENERGY&&game.energy<FIGHT_ENERGY);
     return `<div class="row"><div><b>${r.name}</b> ${w?`<span class="green" style="font-size:12px">• ${w}x</span>`:''}
     <div class="sub"><i class="dim">${r.title}</i><span>Nv ${r.level}</span><span class="red">⚔ ${r.attack}</span>
     <span class="blue">🛡 ${r.defense}</span><span class="green">❤ ${r.hp}</span><span class="gold">🎖 ${r.honor} honra</span></div></div>
