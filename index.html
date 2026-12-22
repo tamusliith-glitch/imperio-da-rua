@@ -1878,7 +1878,38 @@ function effectTone(freq,duration,level){
   osc.connect(gain);gain.connect(audioOutput(ac));osc.start(t);osc.stop(t+duration+.02);
 }
 function uiClick(){effectTone(740,.055,.045)}
-function explosionSound(){effectTone(78,.42,.3)}
+function grenadeArmSound(){
+  if(!effectsEnabled())return;
+  const ac=audio();if(!ac)return;
+  const t=ac.currentTime,osc=ac.createOscillator(),gain=ac.createGain();
+  osc.type='square';osc.frequency.setValueAtTime(1150,t);osc.frequency.exponentialRampToValueAtTime(420,t+.11);
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.12,t+.008);
+  gain.gain.exponentialRampToValueAtTime(.001,t+.13);
+  osc.connect(gain);gain.connect(audioOutput(ac));osc.start(t);osc.stop(t+.15);
+}
+function explosionSound(){
+  if(!effectsEnabled())return;
+  const ac=audio();if(!ac)return;
+  const t=ac.currentTime,out=audioOutput(ac);
+  const blast=ac.createBufferSource(),lowpass=ac.createBiquadFilter(),blastGain=ac.createGain();
+  blast.buffer=noiseBuf(ac,.68);lowpass.type='lowpass';lowpass.frequency.setValueAtTime(1800,t);
+  lowpass.frequency.exponentialRampToValueAtTime(110,t+.62);lowpass.Q.value=.7;
+  blastGain.gain.setValueAtTime(.0001,t);blastGain.gain.exponentialRampToValueAtTime(.82,t+.012);
+  blastGain.gain.exponentialRampToValueAtTime(.001,t+.66);
+  blast.connect(lowpass);lowpass.connect(blastGain);blastGain.connect(out);blast.start(t);blast.stop(t+.7);
+
+  const boom=ac.createOscillator(),boomGain=ac.createGain();
+  boom.type='sine';boom.frequency.setValueAtTime(105,t);boom.frequency.exponentialRampToValueAtTime(36,t+.48);
+  boomGain.gain.setValueAtTime(.0001,t);boomGain.gain.exponentialRampToValueAtTime(.72,t+.018);
+  boomGain.gain.exponentialRampToValueAtTime(.001,t+.52);
+  boom.connect(boomGain);boomGain.connect(out);boom.start(t);boom.stop(t+.54);
+
+  const crack=ac.createBufferSource(),highpass=ac.createBiquadFilter(),crackGain=ac.createGain();
+  crack.buffer=noiseBuf(ac,.2);highpass.type='highpass';highpass.frequency.value=1700;
+  crackGain.gain.setValueAtTime(.0001,t);crackGain.gain.exponentialRampToValueAtTime(.38,t+.006);
+  crackGain.gain.exponentialRampToValueAtTime(.001,t+.19);
+  crack.connect(highpass);highpass.connect(crackGain);crackGain.connect(out);crack.start(t);crack.stop(t+.21);
+}
 function droneSound(){effectTone(980,.2,.11)}
 function somBtn(){return `<div class="sound-controls">
   <label title="Volume da música" for="musicVol"><span class="sound-icon" aria-hidden="true">🎵</span><input id="musicVol" type="range" min="0" max="100" value="${MUSIC_VOLUME}" aria-label="Volume da música" oninput="A.musicVolume(this.value)"><output id="musicVolOut">${MUSIC_VOLUME}%</output></label>
@@ -1921,6 +1952,7 @@ function showFight(r,res){
   const supportEffects=(support,index=0)=>{
     if(index>=support.length)return;
     const item=support[index],origin=rel(el.querySelector('#mz-p')),target=rel(el.querySelector('#port-r'));
+    if(item.slot==='nade')grenadeArmSound();
     const effect=document.createElement('div');effect.className='support-effect';
     effect.textContent=item.slot==='nade'?'💣':'🛸';effect.style.left=origin.x+'px';effect.style.top=origin.y+'px';alley.appendChild(effect);
     effect.animate([{left:origin.x+'px',top:origin.y+'px',transform:'scale(.7)'},{left:target.x+'px',top:target.y+'px',transform:'scale(1.2)'}],
